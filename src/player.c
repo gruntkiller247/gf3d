@@ -60,6 +60,8 @@ Entity* playerEntityNew(GFC_Vector3D position)
 	self->maxHp = 3;
 	self->hp = self->maxHp;
 
+	self->quake = 0;
+
 	//GFC Box has a bounds. x,y,z w,h,d
 	//x,y,z are the minimum positions of the box
 	//w,h,d are the routes to the max pos
@@ -443,12 +445,38 @@ void playerUpdate(Entity* self)
 
 	}
 
-	/*Add keys to spawn each enemy type!
-	else if ()
+	GFC_Vector3D offset = { 0,0,0 };
+
+	//Add keys to spawn each enemy type!
+	if (gfc_input_key_pressed("1"))
+	{
+		enemyEntityNew(offset, ROLE_MOTHER);
+	}
+	else if (gfc_input_key_pressed("2"))
+	{
+		enemyEntityNew(offset, ROLE_TRASH);
+	}
+	else if (gfc_input_key_pressed("3"))
+	{
+		enemyEntityNew(offset, ROLE_SUICIDER);
+	}
+	else if (gfc_input_key_pressed("4"))
+	{
+		enemyEntityNew(offset, ROLE_STATION);
+	}
+	else if (gfc_input_key_pressed("5"))
+	{
+		enemyEntityNew(offset, ROLE_FLY_SNIP);
+	}
+	else if (gfc_input_key_pressed("6"))
+	{
+		//tileEntityNew(TT_ENEMY_SPAWNER,gfc_vector3d(self->position.x,self->position.y,3));
+	}
+	else
 	{
 
 	}
-	*/
+	
 	
 }
 
@@ -516,14 +544,19 @@ void playerTouch(Entity* self, Entity* toucher)
 					case SE_GRAVITY:
 
 						self->reverseGravity = 1;
+						break;
 
 					case SE_QUAKE:
 						//slog("QUAKE2");
 						self->quake = 1;
 
+						break;
+
 					case SE_FLING:
 						self->flinged = 1;
 						slog("Touched fling!");
+
+						break;
 
 					default:
 
@@ -537,6 +570,7 @@ void playerTouch(Entity* self, Entity* toucher)
 
 			if (toucher->role == ROLE_QUAKE_ENEMY)
 			{
+				//slog("I AM KILLING THE QUAKE DUDE!");
 				self->quake = 1;
 				toucher->_inUse = 0;
 				return;
@@ -613,7 +647,7 @@ GFC_Vector3D getForward(Entity* self)
 
 	if (!self)
 	{
-		return;
+		return offset;
 	}
 
 	data = (PlayerData*)self->data;

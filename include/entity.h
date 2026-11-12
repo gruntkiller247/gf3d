@@ -161,6 +161,8 @@ typedef struct Entity_S
 	Uint8 quake;
 	Uint8 flinged;
 
+	Mix_Chunk* sound;
+
 }Entity;
 
 static Entity* thePlayer = NULL;

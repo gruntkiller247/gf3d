@@ -2,6 +2,8 @@
 #define __PLAYER_H__
 
 #include "entity.h"
+#include "enemy.h"
+#include "tile.h"
 
 typedef struct Player_S
 {

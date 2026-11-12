@@ -160,6 +160,8 @@ Entity* enemyEntityNew(GFC_Vector3D pos, Uint8 role)
 			self->maxHp = 1;
 			self->hp = self->maxHp;
 			self->damage = 0;
+
+			
 			
 			Uint8 temp = 5;
 			self->scale.x = temp;

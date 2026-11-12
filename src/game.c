@@ -62,6 +62,16 @@ int main(int argc,char *argv[])
 
     srand(time(NULL));
 
+    SDL_Init(SDL_INIT_AUDIO);
+
+    if (SDL_Init(SDL_INIT_AUDIO) == -1)
+    {
+        slog("Failed to initiate audio!");
+        return 1;
+    }
+
+    Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 5, 2048);
+
     //initializtion    
     parse_arguments(argc,argv);
     init_logger("gf3d.log",0);
@@ -117,6 +127,10 @@ int main(int argc,char *argv[])
     //Entity* enemy4 = enemyEntityNew(gfc_vector3d(20, 20, 0), ROLE_MOTHER);
     //Entity* enemy5 = enemyEntityNew(gfc_vector3d(20, 20, 0), ROLE_FLY_SNIP);
 
+
+    
+    //Mix_Music* music = Mix_LoadMUS("audio/Remember Quake - 1.mp3");
+    //Mix_PlayMusic(music, -1);
 
     // main game loop    
     while(!_done)

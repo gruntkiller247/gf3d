@@ -338,7 +338,7 @@ Level* levelLoadTest()
 	for (c = 0; c < sizeMax; c++)
 	{
 		rdNum = rand() % (20 - 1 + 1) + 1;
-		//rdNum = 5;
+		rdNum = 4;
 
 		if (rdNum == 1)
 		{
@@ -348,7 +348,8 @@ Level* levelLoadTest()
 		}
 		else if (rdNum == 2)
 		{
-			tempTile = tileEntityNew(TT_ENEMY_SPAWNER, gfc_vector3d(x, y, z));
+			tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(x, y, z));
+			//tempTile = tileEntityNew(TT_ENEMY_SPAWNER, gfc_vector3d(x, y, z));
 		}
 		else if (rdNum == 3)
 		{
@@ -384,8 +385,7 @@ Level* levelLoadTest()
 			x = 0;
 			y += tempTile->bounds.h;
 		}
-
-
+		
 		//y = tempTile->bounds.y + tempTile->bounds.h;
 
 		//slog("\nX pos: %i\nY pos: %i\nZ pos: %i", x, y, z);

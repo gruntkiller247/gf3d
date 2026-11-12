@@ -5,6 +5,7 @@
 #include "simple_json.h"
 #include "gfc_color.h"
 #include "gfc_matrix.h"
+#include "gfc_audio.h"
 #include "entity.h"
 #include "model.h"
 #include "enemy.h"
@@ -19,6 +20,10 @@ typedef struct
 
 static EntityManager entityManager = { 0 };
 static Uint32 id = 0;
+
+static Mix_Chunk* quake1 = NULL;
+static Mix_Chunk* quake2 = NULL;
+static Mix_Chunk* quake3 = NULL;
 
 void entityClose();
 void entityFree(Entity* thing);
@@ -35,6 +40,37 @@ void entityInit(Uint32 maxEnts)
 	if (entityManager.maxEnts != 0)
 	{
 		slog("Cannot make a second entity manager!");
+		return;
+	}
+
+
+
+	quake1 = Mix_LoadWAV("audio/Remember Quake - 1.mp3");
+	quake2 = Mix_LoadWAV("audio/Remember Quake - 2.mp3");
+	quake3 = Mix_LoadWAV("audio/Remember Quake - 3.mp3");
+
+	if (!quake1)
+	{
+		slog("Failed to load quake sound 1: %s", Mix_GetError());
+		return;
+	}
+
+	if (!quake2)
+	{
+		slog("Failed to load quake sound 1: %s", Mix_GetError());
+		
+		Mix_FreeChunk(quake1);
+		
+		return;
+	}
+
+	if (!quake3)
+	{
+		slog("Failed to load quake sound 1: %s", Mix_GetError());
+
+		Mix_FreeChunk(quake2);
+		Mix_FreeChunk(quake3);
+
 		return;
 	}
 
@@ -78,6 +114,7 @@ Entity* entityNew()
 		entityManager.entityList[c].reverseGravityMax = SE_GRAVITY_TIME;
 		entityManager.entityList[c].quake = 0;
 		entityManager.entityList[c].flinged = 0;
+		entityManager.entityList[c].sound = NULL;
 
 		//entityManager.entityList[c].model = "models/dino/dino.json"; //"models/floor/floor.json";
 		//entityManager.entityList[c].directionLooking = 0;
@@ -97,13 +134,15 @@ void entityUpdate(Entity* self)
 	Entity* quakeCube;
 	GFC_Vector3D temp = { 0 };
 	Uint8 direction;
+	Uint8 rd;
 
 	if (!self)
 	{
 		slog("Cannot update NULL entity!");
 		return;
 	}
-
+	
+	//slog("ID: %i", self->id);
 
 	level = getLevel();
 
@@ -113,21 +152,48 @@ void entityUpdate(Entity* self)
 		return;
 	}
 
-	if (self->quake == 1)
+	if (self->role == ROLE_PLAYER)
 	{
-		if (self->role == ROLE_PLAYER)
+		if (self->quake == 1)
 		{
 			//Spawn the Quake cube in fron of the enemy's POV!
 			//slog("QUAKE!");
 			self->hp++;
+			
+			rd = (int) rand() % 3;
+			
+			switch (rd)
+			{
+				
+				case 0:
+					Mix_PlayChannel(3, quake1, 0);
+					break;
 
+				case 1:
+					Mix_PlayChannel(3, quake2, 0);
+					break;
+
+				case 2:
+					Mix_PlayChannel(3, quake3, 0);
+					break;
+
+				default:
+
+					slog("Failed to find the Quak Sound!");
+
+					break;
+
+			}
+
+			
 			//quakeCube = enemyEntityNew(self->position, ROLE_QUAKE_ENEMY);
-			//self->quake = 0;
+			self->quake = 0;
 		}
-
+		
 	}
 
-
+	//slog("I am bozo! my ignore gravity is: %d", self->ignoreGravity);
+	
 	if (!self->ignoreGravity)
 	{
 		if (!self->reverseGravity)
@@ -439,6 +505,10 @@ void entityClose()
 		
 		
 	}
+
+	Mix_FreeChunk(quake1);
+	Mix_FreeChunk(quake2);
+	Mix_FreeChunk(quake3);
 
 	free(entityManager.entityList);
 	memset(&entityManager, 0, sizeof(EntityManager));

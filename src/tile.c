@@ -86,7 +86,8 @@ Entity* tileEntityNew(Uint8 role, GFC_Vector3D pos)
 			tile->color = GFC_COLOR_LIGHTBLUE;
 			data->canFreeze = 1;
 
-			rdNum = (rand() % (2000 - 1000 + 1)) + 1000;
+			//rdNum = (rand() % (2000 - 1000 + 1)) + 1000;
+			rdNum = (rand() % (20 - 10 + 1)) + 10;
 
 			data->shotMax = rdNum;
 			//slog("RDNUM: %i", rdNum);
@@ -108,7 +109,8 @@ Entity* tileEntityNew(Uint8 role, GFC_Vector3D pos)
 		case TT_GRAVITY:
 			tile->model = model_load("models/floor/floor.json");
 			tile->color = GFC_COLOR_MAGENTA;
-			rdNum = (rand() % (2000 - 1000 + 1)) + 1000;
+			//rdNum = (rand() % (2000 - 1000 + 1)) + 1000;
+			rdNum = (rand() % (20 - 10 + 1)) + 10;
 
 			data->canGravity = 1;
 
@@ -137,8 +139,8 @@ Entity* tileEntityNew(Uint8 role, GFC_Vector3D pos)
 		case TT_FLING:
 			tile->model = model_load("models/floor/floor.json");
 			tile->color = GFC_COLOR_LIGHTYELLOW;
-			rdNum = (rand() % (2000 - 1000 + 1)) + 1000;
-			//rdNum = (rand() % (20 - 10 + 1)) + 10;
+			//rdNum = (rand() % (2000 - 1000 + 1)) + 1000;
+			rdNum = (rand() % (20 - 10 + 1)) + 10;
 
 			data->canFling = 1;
 
