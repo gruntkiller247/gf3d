@@ -525,11 +525,12 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 	//bonus = 55;
 	//bonus = ((wid of tile * size of room) + (wid of tile /2)) * depth
 	//Unsure of depth
-	bonus = ( (roomSize * xBounds) + ((roomSize+1)/2)) * depth;
+	
 	slog("\n\nBonus: %d \n\n", bonus);
 
 	if (direction == D_NONE)
 	{
+		//bonus = ((roomSize * xBounds) + ((roomSize + 1) / 2));
 		for (c = 0; c < roomSize; c++)
 		{
 			for (d = 0; d < roomSize; d++)
@@ -604,6 +605,9 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 		//Not the centerpoint of the map
 		//I need to scale myself from the center
 		//Add the size of the room, bounds.w and bounds.h + size of room
+
+		//Current assumption is putting one room to the left of spawn!
+		bonus = ((roomSize * xBounds) + ((roomSize + 1) / 2)) * (++depth);
 
 		for (c = 0; c < roomSize; c++)
 		{
