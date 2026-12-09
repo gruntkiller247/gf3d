@@ -463,7 +463,10 @@ Level* genTest()
 	makeRoom(level, roomSize, xBounds, yBounds, cDepth,D_NORTH);
 
 	cDepth++;
+	makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_SOUTH);
 	makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_NORTH);
+	
+	
 
 	return level;
 }
@@ -482,51 +485,70 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 	Uint8 dof = 0;
 	Uint8 once = 0;
 	Uint16 bonus = 0;
-	Uint16 tempXBounds = 0;
+	int tempXBounds = 0;
+	int tempYBounds = 0;
+	Uint8 invert = 0;
 
-	/*
-	tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(0, 0, 0));
-
-	if (!tempTile)
-	{
-		slog("Failed to make temp tile!");
-		return;
-	}
-	tempXBounds = tempTile->bounds.x + tempTile->bounds.w;
-	*/
-
+	bonus = ((roomSize * xBounds) + ((roomSize + 1) / 2)) * (++depth);
 	switch (direction)
 	{
-		case D_NONE:
-			//Spawning at 0,0
+	case D_NONE:
+		//Spawning at 0,0
 
-			break;
+		break;
 
-		case D_NORTH:
+	case D_NORTH:
+		tempXBounds = bonus;
+		break;
 
-			break;
+	case D_NORTHEAST:
+		tempXBounds = bonus;
+		tempYBounds = -1 * bonus;
+		break;
 
-		case D_EAST:
+	case D_EAST:
+		tempYBounds = -1 * bonus;
+		break;
 
-			break;
+	case D_SOUTHEAST:
+		tempXBounds = -1 * bonus;
+		tempYBounds = -1 * bonus;
+		break;
 
-		case D_SOUTH:
-			break;
+	case D_SOUTH:
+		tempXBounds = -1 * bonus;
+		break;
 
-		case D_WEST:
-			break;
+	case D_SOUTHWEST:
+		tempXBounds = -1 * bonus;
+		tempYBounds = bonus;
+		break;
 
-		default:
-			slog("makeRoom given a weird direction!");
+	case D_WEST:
+		tempYBounds = bonus;
+		break;
 
-			return;
+	case D_NORTHWEST:
+		tempYBounds = bonus;
+		tempXBounds = bonus;
+		break;
+
+
+
+	default:
+		slog("makeRoom given a weird direction!");
+
+		return;
 	}
+
 
 	//bonus = 55;
 	//bonus = ((wid of tile * size of room) + (wid of tile /2)) * depth
 	//Unsure of depth
 	
-	slog("\n\nBonus: %d \n\n", bonus);
+	
+	//slog("\n\nBonus: %d \n\n", bonus);
+	slog("\n\n\n\n\BonusX: \n BonusY: ", tempXBounds,tempYBounds);
 
 	if (direction == D_NONE)
 	{
@@ -568,13 +590,47 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 				{
 					slog("Making Floor: %d,%d,%d", c, d, z);
 					slog("Making Floor: %d,%d,%d", c + xBounds, d + yBounds, z);
-					tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds, d + yBounds, z));
+					if (xBounds < 0 && yBounds < 0)
+					{
+						slog("\n\n\n\n\nHERE! : %d and %d",(( -1 * c) + xBounds), (-1 * d) + yBounds);
+						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d((-1 * c) + xBounds, (-1 * d) + yBounds, z));
+					}
+					else if (xBounds < 0)
+					{
+						slog("\n\n\n\n\nHERE! : %d and %d", (( -1 * c) + xBounds), d + yBounds);
+						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d((-1 * c) + xBounds, d + yBounds, z));
+					}
+					else if (yBounds < 0)
+					{
+						slog("\n\n\n\n\nHERE! : %d and %d", (c + xBounds), (-1 * d) + yBounds);
+						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds, (-1 * d) + yBounds, z));
+					}
+					else
+					{
+						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds, d + yBounds, z));
+					}
+					
 				}
 				else
 				{
 					slog("Making Door: %d,%d,%d", c, d, z);
 					slog("Making Door: %d,%d,%d", c + xBounds, d + yBounds, z);
-					tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds, d + yBounds, z));
+					if (xBounds < 0 && yBounds < 0)
+					{
+						tempTile = tileEntityNew(TT_DOOR, gfc_vector3d((-1 * c) + xBounds, (-1 * d) + yBounds, z));
+					}
+					else if (xBounds < 0)
+					{
+						tempTile = tileEntityNew(TT_DOOR, gfc_vector3d((-1 * c) + xBounds, d + yBounds, z));
+					}
+					else if (yBounds < 0)
+					{
+						tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds, (-1 * d) + yBounds, z));
+					}
+					else
+					{
+						tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds, d + yBounds, z));
+					}
 				}
 
 
@@ -607,7 +663,12 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 		//Add the size of the room, bounds.w and bounds.h + size of room
 
 		//Current assumption is putting one room to the left of spawn!
-		bonus = ((roomSize * xBounds) + ((roomSize + 1) / 2)) * (++depth);
+
+		//Player's view on spawn from current setup!
+		//     +x
+		//  +y  * -y
+		//     -x
+		
 
 		for (c = 0; c < roomSize; c++)
 		{
@@ -646,17 +707,49 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 				{
 					slog("Making Floor: %d,%d,%d", c, d, z);
 					slog("Making Floor: %d,%d,%d", c + xBounds, d + yBounds, z);
-					tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds, d + yBounds + bonus, z));
-					//tempTile->color = GFC_COLOR_RED;
-					slog("Bonus: %d", bonus);
+					if (xBounds < 0 && yBounds < 0)
+					{
+						slog("\n\n\n\n\nHERE! : %d and %d", ((-1 * c) + xBounds), (-1 * d) + yBounds);
+						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d((-1 * c) - xBounds - tempXBounds, (-1 * d) - yBounds - tempYBounds, z));
+					}
+					else if (xBounds < 0)
+					{
+						slog("\n\n\n\n\nHERE! : %d and %d", ((-1 * c) + xBounds), d + yBounds);
+						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d((-1 * c) - xBounds - tempXBounds, d + yBounds, z));
+					}
+					else if (yBounds < 0)
+					{
+						slog("\n\n\n\n\nHERE! : %d and %d", (c + xBounds), (-1 * d) + yBounds);
+						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds, (-1 * d) - yBounds - tempYBounds, z));
+					}
+					else
+					{
+						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds + tempXBounds, d + yBounds + tempYBounds, z));
+					}
 				}
 				else
 				{
 					slog("Making Door: %d,%d,%d", c, d, z);
 					slog("Making Door: %d,%d,%d", c + xBounds, d + yBounds, z);
-					tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds, d + yBounds + bonus, z));
-					//tempTile->color = GFC_COLOR_RED;
-					slog("Bonus: %d", bonus);
+					if (xBounds < 0 && yBounds < 0)
+					{
+						slog("\n\n\n\n\nHERE! : %d and %d", ((-1 * c) + xBounds), (-1 * d) + yBounds);
+						tempTile = tileEntityNew(TT_DOOR, gfc_vector3d((-1 * c) - xBounds - tempXBounds, (-1 * d) - yBounds - tempYBounds, z));
+					}
+					else if (xBounds < 0)
+					{
+						slog("\n\n\n\n\nHERE! : %d and %d", ((-1 * c) + xBounds), d + yBounds);
+						tempTile = tileEntityNew(TT_DOOR, gfc_vector3d((-1 * c) - xBounds - tempXBounds, d + yBounds, z));
+					}
+					else if (yBounds < 0)
+					{
+						slog("\n\n\n\n\nHERE! : %d and %d", (c + xBounds), (-1 * d) + yBounds);
+						tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds, (-1 * d) - yBounds - tempYBounds, z));
+					}
+					else
+					{
+						tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds + tempXBounds, d + yBounds + tempYBounds, z));
+					}
 				}
 
 
