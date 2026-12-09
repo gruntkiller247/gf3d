@@ -119,7 +119,8 @@ int main(int argc,char *argv[])
 
     //Entity* wall3 = spawnWall(gfc_vector3d(50, 50, 0), dino);
 
-    level = levelLoadTest();
+    //level = levelLoadTest();
+    level = genTest();
 
     //Entity* enemy = enemyEntityNew(gfc_vector3d(20, 20, 0), ROLE_SUICIDER);
     //Entity* enemy2 = enemyEntityNew(gfc_vector3d(20, 20, 0), ROLE_TRASH);

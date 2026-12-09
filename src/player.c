@@ -61,6 +61,7 @@ Entity* playerEntityNew(GFC_Vector3D position)
 	self->hp = self->maxHp;
 
 	self->quake = 0;
+	
 
 	//GFC Box has a bounds. x,y,z w,h,d
 	//x,y,z are the minimum positions of the box
@@ -142,6 +143,8 @@ void playerThink(Entity* self)
 		slog("Player does not have their data!");
 		return;
 	}
+
+	slog("Player: %d" + self->ignoreGravity);
 	
 
 	camera = getCamera();

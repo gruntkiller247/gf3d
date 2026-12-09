@@ -38,6 +38,7 @@ Entity* tileEntityNew(Uint8 role, GFC_Vector3D pos)
 		return NULL;
 	}
 
+	tile->ignoreGravity = 1;
 	tile->data = malloc(sizeof(TileData));
 	data = (TileData*)tile->data;
 
@@ -78,6 +79,11 @@ Entity* tileEntityNew(Uint8 role, GFC_Vector3D pos)
 		case TT_FLOOR:
 			//tile->role = ROLE_FLOOR;
 			tile->model = model_load("models/floor/floor.json");
+			break;
+
+		case TT_DOOR:
+			tile->model = model_load("models/floor/floor.json");
+			tile->color = GFC_COLOR_LIGHTYELLOW;
 			break;
 
 		case TT_FREEZE:

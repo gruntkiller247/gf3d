@@ -12,6 +12,7 @@ static Level* theLevel = NULL;
 Level* levelLoadTest();
 
 void setLevel(Level* inLevel);
+void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uint8 depth, GFC_Vector3D scale);
 
 Level* levelNew()
 {
@@ -338,7 +339,7 @@ Level* levelLoadTest()
 	for (c = 0; c < sizeMax; c++)
 	{
 		rdNum = rand() % (20 - 1 + 1) + 1;
-		rdNum = 4;
+		//rdNum = 4;
 
 		if (rdNum == 1)
 		{
@@ -416,6 +417,129 @@ fail:
 	}
 
 
+}
+
+Level* genTest()
+{
+	Level* level;
+	Entity* tempTile;
+	//Entity* floorTile;
+	Uint16 sizeMax;
+
+	Uint8 roomSize;
+	Uint8 maxDepth;
+
+	Uint16 xBounds,yBounds = 0;
+	//Door and floor are the same size!
+
+	Uint8 c,d,z,cDepth = 0;
+	GFC_Vector3D scale = {0};
+
+	level = levelNew();
+
+	if (!level)
+	{
+		slog("Failed to make a Level!");
+		return NULL;
+	}
+
+	tempTile = tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(0, 0, 0));;
+	tempTile->_inUse = 0;
+	xBounds = tempTile->bounds.w;
+	yBounds = tempTile->bounds.h;
+	
+	roomSize = 5; //Currently both the X and Y
+	maxDepth = 3;
+	//Door tile is floor tile but black!
+
+	level->floorPlan = gfc_list_new();
+
+	makeRoom(level, roomSize,xBounds,yBounds, cDepth, scale);
+
+
+	return level;
+}
+
+/*
+	Room size is a uniform square size: IE 5x5, 7x7. Assumption is the room size is ODD!
+	xBounds + yBounds are the bounds.w,h of the tile's mesh and are used for placing the tile in the correct spot in the level!
+	Depth is used to determine if a door should be made or not. Rolls a die. At depth of maxDepth no doors are made!
+	Scale is a vec3 that is added to the position of each tile.
+*/
+void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uint8 depth,GFC_Vector3D scale)
+{
+	Uint8 c, d,z = 0;
+	Entity* tempTile;
+
+	for (c = 0; c < roomSize; c++)
+	{
+		for (d = 0; d < roomSize; d++)
+		{
+			//z++;
+			if (c == 0 && d == (roomSize / 2))
+			{
+				//Make door
+				slog("Making Door: %d,%d,%d\n", c, d, z);
+				tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds, d + yBounds, z));
+			}
+			else if (c == roomSize / 2 && (d == 0 || d == roomSize / 2 || d == roomSize - 1))
+			{
+				//slog("\n C: %d D:%d \n", c, d);
+
+				if (c != d)
+				{
+					slog("INSIDE!");
+					//Make door
+					slog("Making Door: %d,%d,%d\n", c, d, z);
+					tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds, d + yBounds, z));
+				}
+				else
+				{
+					//Make floor
+					slog("Making Floor: %d,%d,%d\n", c, d, z);
+					tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds, d + yBounds, z));
+				}
+
+			}
+			else if (c == roomSize - 1 && d == roomSize / 2)
+			{
+				//Make door
+				slog("Making Door: %d,%d,%d\n", c, d, z);
+				tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds, d + yBounds, z));
+			}
+			/*else if ((c == 0 || c == roomSize - 1 || c == roomSize / 2) && (roomSize / 2) == d)
+			{
+				//Make door - base it on depth later!
+				slog("Making Door: %d,%d,%d\n", c, d, z);
+				//slog("Making Door: %d,%d,%d\n", c + xBounds, d + yBounds, z);
+
+
+			}*/
+			else
+			{
+				slog("Making Floor: %d,%d,%d\n", c, d, z);
+				//slog("Making Floor: %d,%d,%d", c + xBounds, d + yBounds, z);
+				tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds, d + yBounds, z));
+			}
+			yBounds += tempTile->bounds.h;
+
+
+
+			if (!tempTile)
+			{
+				slog("Failed to make a floor tile of some kind!");
+				return NULL;
+			}
+
+			gfc_list_append(level->floorPlan, tempTile);
+
+		}
+		slog("---------------------------------------------------------");
+
+		xBounds += tempTile->bounds.w;
+		yBounds = tempTile->bounds.h;
+
+	}
 }
 
 //Also pushes back TILES! DO NOT FORGET AGAIN!

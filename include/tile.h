@@ -8,6 +8,7 @@ typedef enum
 	TT_ERROR = -1,
 	TT_EMPTY = 0,
 	TT_FLOOR,
+	TT_DOOR,
 	TT_SABER,
 	TT_WALL,
 	TT_FREEZE,

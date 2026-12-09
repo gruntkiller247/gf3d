@@ -198,7 +198,6 @@ void entityUpdate(Entity* self)
 	{
 		if (!self->reverseGravity)
 		{
-			
 			self->position.z -= 0.3f;
 		}
 		else
@@ -235,7 +234,8 @@ void entityUpdate(Entity* self)
 	}
 	
 
-	levelPosCheck(level, self);
+	//Temp disabling while I am testing the level generator! - ME
+	//levelPosCheck(level, self);
 
 	/*
 	bounds = levelBoundsCheck(getLevel(), self->bounds);

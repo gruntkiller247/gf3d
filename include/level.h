@@ -46,7 +46,7 @@ typedef struct
 	//Kehoe aid
 	Uint8 *tileSet;
 	GFC_Vector2I tileSize; //Make functions
-
+	Uint8 depth;			//Max depth a room can go!
 
 	
 }Level;
@@ -95,5 +95,7 @@ Uint8 levelLineTest(Level* level, GFC_Edge3D edge, GFC_Vector3D* contactpoint);
 Uint8 levelBoundsCheck(Level* level, GFC_Box aabb);
 
 void levelPosCheck(Level* level, Entity* self);
+
+Level* genTest();
 
 #endif
