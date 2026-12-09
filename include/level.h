@@ -47,6 +47,7 @@ typedef struct
 	Uint8 *tileSet;
 	GFC_Vector2I tileSize; //Make functions
 	Uint8 depth;			//Max depth a room can go!
+	Uint8 roomSize;
 
 	
 }Level;

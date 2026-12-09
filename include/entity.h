@@ -7,8 +7,8 @@
 
 typedef enum DS
 {
-	D_NONE = -1,
-	D_NORTH = 0,
+	D_NONE = 0,
+	D_NORTH,
 	D_NORTHEAST,
 	D_EAST,
 	D_SOUTHEAST,

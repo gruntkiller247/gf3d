@@ -144,7 +144,7 @@ void playerThink(Entity* self)
 		return;
 	}
 
-	slog("Player: %d" + self->ignoreGravity);
+	//slog("Player: %d" + self->ignoreGravity);
 	
 
 	camera = getCamera();
