@@ -6,13 +6,19 @@
 #include "wall.h"
 #include "tile.h"
 
+typedef struct
+{
+	GFC_Vector3D directionInRoom;
+	GFC_Vector3D directionSpawnedFrom;
+	GFC_Vector3D position;
+}Door;
 
 static Level* theLevel = NULL;
 
 Level* levelLoadTest();
 
 void setLevel(Level* inLevel);
-void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uint8 depth, Uint8 direction);
+GFC_List* makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uint8 depth, Uint8 direction);
 
 Level* levelNew()
 {
@@ -122,8 +128,6 @@ Level* levelLoad(const char* filename)
 		//gfc_sound(load_music);
 		//Mix_PlayMusic(the music thing)
 	}
-	
-
 
 
 	theLevel = level;
@@ -222,7 +226,6 @@ void levelDraw(Level* level)
 	//model queue render terrain   level->terrain, level->terrain matrix, ?
 }
 
-
 /*Keyhoe Broke - might be working now ?
 Uint8 levelLineTest(Level* level, GFC_Edge3D edge, GFC_Vector3D *contactpoint)
 {
@@ -282,7 +285,6 @@ Uint8 levelLineTest(Level* level, GFC_Edge3D edge, GFC_Vector3D *contactpoint)
 }
 
 */
-
 
 Level* getLevel()
 {
@@ -418,6 +420,7 @@ fail:
 
 
 }
+
 /*
 	LEVEL IS MAKING THE ASSUMPTION THAT THE ROOM IS ALWAYS AN ODD NUMBER AND THE TILESET IS ALWAYS A SQUARE!
 */
@@ -435,7 +438,11 @@ Level* genTest()
 	//Door and floor are the same size!
 
 	Uint8 c,d,z,cDepth = 0;
-	GFC_Vector3D direction = {0};
+	//GFC_Vector3D direction = {0};
+	Uint8 numDoors = 0;
+	Uint8 end = 0;
+
+	GFC_List* doorsInProgress = gfc_list_new();
 
 	level = levelNew();
 
@@ -458,14 +465,66 @@ Level* genTest()
 
 	level->floorPlan = gfc_list_new();
 
-	makeRoom(level, roomSize,xBounds,yBounds, cDepth,D_NONE);
+	//How the fuck am I going to drunkard walk this?
+	//Take a walk around the starting room, then move around each part?
+	//Start, choose north.
+	//Move north. Check if doors? Need a struct?
+	//For each door, move?
+
+	//D = 1, some doors are there - How to figure this out?
+	//D = 2, less doors are there 
+	//D = 3, no doors stop!
+
+	//"Move out" so each room is 0,0 etc
+	//Start in 0,0 then move north to -1,0
+	//Look around
+	//Do matrix?
+
+	//Struct Door
+	//Position in space
+	//Direction to make a room in
+	//Need to check if a room exist or not
 	
-	makeRoom(level, roomSize, xBounds, yBounds, cDepth,D_NORTH);
+
+	numDoors = makeRoom(level, roomSize,xBounds,yBounds, cDepth,D_NONE);
+	cDepth++;
+
+
+	//Just say fuck it and make every room regardless of doors?
+	//Then just replace any doors as needed
+	
+	
+	while (!end)
+	{
+		//Start North of the starting room
+
+		makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_NORTH);
+
+		//Now need to go east, north, and west of the room we made
+		//On cDepth = 1 all rooms make a door
+		makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_NORTHWEST);
+		//Repeat the above process for this room, check if any rooms were made, the make a room for each door
+		//Need to know which door was made?
+
+		//makeRoom needs to return a Door[] so I can get info on the doors that were made?
+		//Add this info to a list of doors?
+
+		//Go through each cardinal direction
+		end = 4;
+		end++;
+	}
+	
+	
+	/*
+	numDoors = makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_EAST);
+	numDoors = makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_WEST);
+	numDoors = makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_SOUTH);
+	numDoors = makeRoom(level, roomSize, xBounds, yBounds, cDepth,D_NORTH);
 
 	cDepth++;
-	makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_SOUTH);
-	makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_NORTH);
-	
+	numDoors = makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_SOUTH);
+	numDoors = makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_NORTH);
+	*/
 	
 
 	return level;
@@ -477,7 +536,7 @@ Level* genTest()
 	Depth is used to determine if a door should be made or not. Rolls a die. At depth of maxDepth no doors are made!
 	Scale is a vec3 that is added to the position of each tile.
 */
-void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uint8 depth, Uint8 direction)
+GFC_List* makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uint8 depth, Uint8 direction)
 {
 	Uint8 c, d,z = 0;
 	Entity* tempTile;
@@ -488,6 +547,17 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 	int tempXBounds = 0;
 	int tempYBounds = 0;
 	Uint8 invert = 0;
+	Uint8 numDoors = 0;
+
+	GFC_List* doors;
+
+	doors = gfc_list_new();
+
+	if (!doors)
+	{
+		slog("Failed to make doors return list!");
+		return NULL;
+	}
 
 	bonus = ((roomSize * xBounds) + ((roomSize + 1) / 2)) * (++depth);
 	switch (direction)
@@ -548,7 +618,7 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 	
 	
 	//slog("\n\nBonus: %d \n\n", bonus);
-	slog("\n\n\n\n\BonusX: \n BonusY: ", tempXBounds,tempYBounds);
+	slog("\n\n\n\n\BonusX: %d\n BonusY: %d", tempXBounds,tempYBounds);
 
 	if (direction == D_NONE)
 	{
@@ -588,21 +658,21 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 
 				if (!dof)
 				{
-					slog("Making Floor: %d,%d,%d", c, d, z);
+					//slog("Making Floor: %d,%d,%d", c, d, z);
 					slog("Making Floor: %d,%d,%d", c + xBounds, d + yBounds, z);
 					if (xBounds < 0 && yBounds < 0)
 					{
-						slog("\n\n\n\n\nHERE! : %d and %d",(( -1 * c) + xBounds), (-1 * d) + yBounds);
+						//slog("\n\n\n\n\nHERE! : %d and %d",(( -1 * c) + xBounds), (-1 * d) + yBounds);
 						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d((-1 * c) + xBounds, (-1 * d) + yBounds, z));
 					}
 					else if (xBounds < 0)
 					{
-						slog("\n\n\n\n\nHERE! : %d and %d", (( -1 * c) + xBounds), d + yBounds);
+						//slog("\n\n\n\n\nHERE! : %d and %d", (( -1 * c) + xBounds), d + yBounds);
 						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d((-1 * c) + xBounds, d + yBounds, z));
 					}
 					else if (yBounds < 0)
 					{
-						slog("\n\n\n\n\nHERE! : %d and %d", (c + xBounds), (-1 * d) + yBounds);
+						//slog("\n\n\n\n\nHERE! : %d and %d", (c + xBounds), (-1 * d) + yBounds);
 						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds, (-1 * d) + yBounds, z));
 					}
 					else
@@ -613,7 +683,7 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 				}
 				else
 				{
-					slog("Making Door: %d,%d,%d", c, d, z);
+					//slog("Making Door: %d,%d,%d", c, d, z);
 					slog("Making Door: %d,%d,%d", c + xBounds, d + yBounds, z);
 					if (xBounds < 0 && yBounds < 0)
 					{
@@ -631,6 +701,8 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 					{
 						tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds, d + yBounds, z));
 					}
+
+					//gfc_list_append(doors,);
 				}
 
 
@@ -750,6 +822,7 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 					{
 						tempTile = tileEntityNew(TT_DOOR, gfc_vector3d(c + xBounds + tempXBounds, d + yBounds + tempYBounds, z));
 					}
+					numDoors++;
 				}
 
 
@@ -776,6 +849,8 @@ void makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uin
 		}
 		slog("-------------------------------------------------------------------------------------------");
 	}
+
+	return NULL;
 	
 }
 
