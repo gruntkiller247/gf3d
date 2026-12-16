@@ -112,6 +112,6 @@ Level* genTest();
 
 Level* mainMenu();
 
-void killLevel();
+void killLevel(Level* level);
 
 #endif

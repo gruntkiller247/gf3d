@@ -69,6 +69,9 @@ int main(int argc,char *argv[])
 
     Uint8 paused = 0;
     Uint8 newLevel = 0;
+    Uint8 levelCooldown = 300;
+    Uint8 levelCounter = 0;
+    Uint8 lastLevel = 0;
 
     paused = 0;
 
@@ -162,34 +165,42 @@ int main(int argc,char *argv[])
         
         //slog("Mouse X: %f\nMouse Y: %f", gf2d_mouse_get_position().x, gf2d_mouse_get_position().y);
 
-        if (newLevel)
+        if (newLevel && newLevel != lastLevel)
         {
+            levelCounter = 0;
             //Change the level
-            killLevel();
+            killLevel(level);
+
             switch (newLevel)
             {
-                case LS_MAIN_MENU:
-                    //Load main menu
-                    level = mainMenu();
-                    break;
+            case LS_MAIN_MENU:
+                //Load main menu
+                level = mainMenu();
+                break;
 
-                case LS_MAIN_LEVEL:
-                    //Load main level
-                    level = genTest();
-                    break;
+            case LS_MAIN_LEVEL:
+                //Load main level
+                level = genTest();
+                break;
 
-                case LS_CUSTOM:
+            case LS_CUSTOM:
 
-                    //Load the level editor thing?
+                //Load the level editor thing?
 
-                    break;
+                break;
 
-                default:
-                    slog("No level enum for this level!");
+            default:
+                slog("No level enum for this level!");
             }
 
             newLevel = 0;
+            
         }
+        else
+        {
+            newLevel = 0;
+        }
+        
         
         switch (paused)
         {
@@ -221,13 +232,26 @@ int main(int argc,char *argv[])
 
         if (gfc_input_key_pressed("o"))
         {
-            newLevel = LS_MAIN_LEVEL;
+            if (levelCounter > levelCooldown)
+            {
+                lastLevel = newLevel;
+                newLevel = LS_MAIN_LEVEL;
+            }
+            
+            
         }
 
         if (gfc_input_key_pressed("i"))
         {
-            newLevel = LS_MAIN_MENU;
+            if (levelCounter > levelCooldown)
+            {
+                lastLevel = newLevel;
+                newLevel = LS_MAIN_MENU;
+            }
+            
         }
+
+        levelCounter++;
 
 
        

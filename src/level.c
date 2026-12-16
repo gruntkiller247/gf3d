@@ -689,7 +689,7 @@ Level* genTest()
 		}
 	};
 
-	level->floorPlan = rooms;
+	//level->floorPlan = rooms;
 	return level;
 }
 
@@ -1039,7 +1039,7 @@ GFC_List* makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds
 
 
 				yBounds += tempTile->bounds.h;  //From spawn, controls the horizontal tiles
-				gfc_list_append(level->floorPlan, tempTile);
+				//gfc_list_append(level->floorPlan, tempTile);
 
 			}
 			//slog("---------------------------------------------------------");
@@ -1168,8 +1168,9 @@ Uint32 levelGetTileIndex(Level* level, Uint16 x, Uint16 y)
 	//return y * level->tileSize.x
 }
 
-void killLevel()
+void killLevel(Level* level)
 {
+	gfc_list_clear(level);
 	entityKillAll();
 }
 
@@ -1177,6 +1178,7 @@ Level* mainMenu()
 {
 	Level* level;
 	Entity* tempTile;
+	Entity* player;
 	Uint16 xBounds, yBounds = 0;
 
 	level = levelNew();
@@ -1187,12 +1189,24 @@ Level* mainMenu()
 		return NULL;
 	}
 
+	player = getPlayer();
+
+	if (!player)
+	{
+		slog("Failed to get the player when loading new level!");
+		return NULL;
+	}
+
+	player->position = gfc_vector3d(40,40,10);
+
 	tempTile = tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(0, 0, 0));;
 	tempTile->_inUse = 0;
 	xBounds = tempTile->bounds.w;
 	yBounds = tempTile->bounds.h;
 
 	makeRoom(level, 10, xBounds, yBounds, 0, D_NONE);
+
+
 
 	//Load the button + Menu UI stuff
 }
