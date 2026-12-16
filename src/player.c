@@ -534,6 +534,9 @@ void playerTouch(Entity* self, Entity* toucher)
 		if (toucher->team == TEAM_ENEMY || toucher->team == TEAM_TRAP)
 		{
 			//slog("Player touched by enemy!");
+			
+			self->hp-= toucher->damage;
+
 			if (toucher->isProj)
 			{
 				statusEffect = projectileCanStatus(toucher);

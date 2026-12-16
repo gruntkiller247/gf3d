@@ -218,40 +218,58 @@ int main(int argc,char *argv[])
                 break;
         }
 
-        if (gfc_input_key_pressed("p"))
+        if (isPlayerDead())
         {
-            if (paused == 1)
+            slog("Player is dead!");
+            resetPlayer();
+
+            lastLevel = newLevel;
+            newLevel = LS_MAIN_MENU;
+        }
+        else
+        {
+            if (gfc_input_key_pressed("p"))
             {
-                paused = 0;
+                if (paused == 1)
+                {
+                    paused = 0;
+                }
+                else
+                {
+                    paused = 1;
+                }
             }
-            else
+
+            if (gfc_input_key_pressed("o"))
             {
-                paused = 1;
+                if (levelCounter > levelCooldown)
+                {
+                    lastLevel = newLevel;
+                    newLevel = LS_MAIN_LEVEL;
+                }
+
+
             }
+
+            if (gfc_input_key_pressed("i"))
+            {
+                if (levelCounter > levelCooldown)
+                {
+                    lastLevel = newLevel;
+                    newLevel = LS_MAIN_MENU;
+                }
+
+            }
+
+            if (gfc_input_key_pressed("'"))
+            {
+                killPlayer();
+            }
+
+            levelCounter++;
         }
 
-        if (gfc_input_key_pressed("o"))
-        {
-            if (levelCounter > levelCooldown)
-            {
-                lastLevel = newLevel;
-                newLevel = LS_MAIN_LEVEL;
-            }
-            
-            
-        }
-
-        if (gfc_input_key_pressed("i"))
-        {
-            if (levelCounter > levelCooldown)
-            {
-                lastLevel = newLevel;
-                newLevel = LS_MAIN_MENU;
-            }
-            
-        }
-
-        levelCounter++;
+        
 
 
        

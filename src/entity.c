@@ -555,7 +555,52 @@ Entity* getCamera()
 	return theCamera;
 }
 
+Uint8 isPlayerDead()
+{
+	Entity* player = getPlayer();
+	
+	if (!player)
+	{
+		slog("No player!");
+		return 0;
+	}
 
+	if (player->hp <= 0)
+	{
+		return 1;
+	}
+
+	return 0;
+}
+
+Uint8 setPlayerDead();
+
+void resetPlayer()
+{
+	Entity* player = getPlayer();
+
+	if (!player)
+	{
+		slog("No player!");
+		return;
+	}
+
+	player->hp = player->maxHp;
+	//Anyone other reset stuff here!
+}
+
+void killPlayer()
+{
+	Entity* player = getPlayer();
+
+	if (!player)
+	{
+		slog("No player!");
+		return;
+	}
+
+	player->hp = (Uint8)0;
+}
 
 
 

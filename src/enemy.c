@@ -88,7 +88,7 @@ Entity* enemyEntityNew(GFC_Vector3D pos, Uint8 role)
 	data->enemyRotation.x = 0;
 	data->enemyRotation.y = GFC_PI / 6;
 
-	
+	self->damage = 1;
 
 
 	switch (role)

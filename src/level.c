@@ -1170,7 +1170,7 @@ Uint32 levelGetTileIndex(Level* level, Uint16 x, Uint16 y)
 
 void killLevel(Level* level)
 {
-	gfc_list_clear(level);
+	//gfc_list_clear(level);
 	entityKillAll();
 }
 

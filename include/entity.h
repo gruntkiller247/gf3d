@@ -230,4 +230,13 @@ GFC_Vector3D deltaVelocity(Entity* self);
 
 void entityKillAll();
 
+
+Uint8 isPlayerDead();
+
+Uint8 setPlayerDead();
+
+void resetPlayer();
+
+void killPlayer();
+
 #endif
