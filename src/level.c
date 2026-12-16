@@ -7,6 +7,7 @@
 #include "tile.h"
 #include "gfc_matrix.h"
 #include "UI.h"
+#include "enemy.h"
 
 typedef struct
 {
@@ -1212,6 +1213,7 @@ Level* mainMenu()
 	Entity* tempTile;
 	Entity* player;
 	Uint16 xBounds, yBounds = 0;
+	Entity* temp;
 
 	level = levelNew();
 
@@ -1238,7 +1240,7 @@ Level* mainMenu()
 
 	makeRoom(level, 10, xBounds, yBounds, 0, D_NONE);
 
-
+	temp = enemyEntityNew(gfc_vector3d(20,20,10),ROLE_FLY_SNIP);
 
 	//Load the button + Menu UI stuff
 }

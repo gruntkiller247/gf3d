@@ -164,6 +164,7 @@ typedef struct Entity_S
 	Uint8 flinged;
 
 	Mix_Chunk* sound;
+	Model* model2;
 
 }Entity;
 

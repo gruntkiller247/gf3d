@@ -34,6 +34,9 @@ typedef struct Enemy_S
 	//Uint8 maxFlightHeight;  //Z axis
 	GFC_Vector3D maxDistFromPlayer;
 
+	Uint8 birdUp;
+	Uint8 birdCount;
+
 }EnemyData;
 
 void enemyThink(Entity* self);
@@ -41,6 +44,7 @@ void enemyUpdate(Entity* self);
 void enemyFree(Entity* self);
 void enemyTouch(Entity* self, Entity* toucher);
 void moveRandom(Entity* self, Uint8 direction);
+void birdDraw(Entity* self);
 GFC_Vector3D move(Entity* self, Uint8 direction, GFC_Vector3D move);
 
 
@@ -79,8 +83,8 @@ Entity* enemyEntityNew(GFC_Vector3D pos, Uint8 role)
 	}
 
 
-	data->lastDirection = rand() % D_MAX;
-	data->currentDirection = rand() % D_MAX;
+	data->lastDirection = (rand() % (D_MAX - 1)) + 1;
+	data->currentDirection = (rand() % (D_MAX - 1)) + 1;
 
 	data->moveTimer = 0;
 	data->moveMax = 100;
@@ -140,11 +144,17 @@ Entity* enemyEntityNew(GFC_Vector3D pos, Uint8 role)
 			break;
 
 		case ROLE_FLY_SNIP:
-			self->model = model_load("models/dino/dino.json");//model_load("models/dino/dino.model");
+			self->model = model_load("models/bird/bird.json");//model_load("models/dino/dino.model");
 			self->color = GFC_COLOR_BLUE;
 			self->maxHp = 1;
 			self->hp = self->maxHp;
 			self->damage = 1;
+
+			self->model2 = model_load("models/bird/birddown.json");
+			self->draw = birdDraw;
+			self->scale = gfc_vector3d(5,5,5);
+			data->birdUp = 30;
+			data->birdCount = 0;
 
 			data->shootMax = 10;
 			data->maxDistFromPlayer = gfc_vector3d(10,10,10);
@@ -181,6 +191,40 @@ Entity* enemyEntityNew(GFC_Vector3D pos, Uint8 role)
 	self->bounds = self->model->mesh->bounds;
 
 	return self;
+}
+
+void birdDraw(Entity* self)
+{
+	EnemyData* data;
+
+	if (!self)
+	{
+		slog("No bird to draw!");
+		return;
+	}
+
+	data = (EnemyData*)self->data;
+
+	if (!data)
+	{
+		slog("No bird data!");
+		return;
+	}
+	
+	if (data->birdCount <= data->birdUp)
+	{
+		gfc_matrix4_from_vectors(self->mat, self->position, self->rotation, self->scale);
+
+		gf3d_model_queue_render(self->model, self->mat, self->color);
+	}
+	else
+	{
+		gfc_matrix4_from_vectors(self->mat, self->position, self->rotation, self->scale);
+
+		gf3d_model_queue_render(self->model2, self->mat, self->color);
+	}
+
+
 }
 
 void enemyThink(Entity* self)
@@ -260,6 +304,8 @@ void enemyThink(Entity* self)
 
 						default:
 							slog("Monster does not have Last Direction!");
+							slog("Last: %d", data->lastDirection);
+							break;
 						}
 				}
 			}
@@ -267,6 +313,12 @@ void enemyThink(Entity* self)
 			break;
 		case ROLE_FLY_SNIP:
 
+			data->birdCount++;
+
+			if (data->birdCount >= data->birdUp * 2)
+			{
+				data->birdCount = 0;
+			}
 
 			if (self->position.z >= data->maxDistFromPlayer.z)
 			{
@@ -808,6 +860,10 @@ void moveRandom(Entity* self, Uint8 direction)
 		directionNew += D_MAX;
 	else if (directionNew > D_MAX - 1)
 		directionNew -= D_MAX;
+	else if (directionNew == 0)
+	{
+		directionNew = D_MAX - 1;
+	}
 
 
 
@@ -895,6 +951,7 @@ GFC_Vector3D move(Entity* self, Uint8 direction, GFC_Vector3D move)
 	default:
 
 		slog("No real direction given for monster movement!");
+		slog("Direction: %d", direction);
 		return gfc_vector3d(0, 0, 0);
 
 

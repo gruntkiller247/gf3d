@@ -1,0 +1,7 @@
+{
+  "model": 
+  {
+    "obj": "models/bird/bird.obj",
+    "texture": "models/bird/bird.png"
+   }
+}
