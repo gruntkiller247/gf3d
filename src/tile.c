@@ -189,6 +189,7 @@ void tileUpdate(Entity* self)
 	Uint8 status = 0;
 	GFC_Vector3D temp = { 0 };
 	Uint8 direction;
+	Uint8 mon;
 
 	if (!self)
 	{
@@ -237,7 +238,9 @@ void tileUpdate(Entity* self)
 					temp.y = self->position.y;
 					temp.z = self->position.z + self->model->mesh->bounds.w;
 
-					proj = enemyEntityNew(temp,ROLE_MOTHER);
+					mon = ROLE_MIN_ENEMY + (rand() % (ROLE_MAX_ENEMY - ROLE_MIN_ENEMY + 1));
+
+					proj = enemyEntityNew(temp,mon);
 					data->spawned = 1;
 				}
 				break;
@@ -297,6 +300,7 @@ void tileUpdate(Entity* self)
 					temp.z = self->position.z + self->model->mesh->bounds.w;
 
 					proj = projectileEntityNew(self->position, self->team, TTL_PROJ_DEFAULT, ROLE_FLING_PROJ);
+					proj->ignoreGravity = 1;
 				}
 				
 				break;

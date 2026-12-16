@@ -53,7 +53,7 @@ Level* levelNew()
 	//gfc_matrix4_identity(level->terrainMatrix);
 
 	//Hard Coded bounds for now
-	level->bounds = gfc_box(-10,-10,-10,300,300,20);
+	level->bounds = gfc_box(-10000,-10000,-10,100000,100000,50);
 	
 	level->backgroundMusic = NULL;
 
@@ -753,6 +753,8 @@ GFC_List* makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds
 	int tempYBounds = 0;
 	Uint8 invert = 0;
 	Uint8 numDoors = 0;
+	Uint8 rdNum;
+	Uint8 tileType = 0;
 
 	GFC_List* doors;
 
@@ -984,24 +986,54 @@ GFC_List* makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds
 				{
 					//slog("Making Floor: %d,%d,%d", c, d, z);
 					//slog("Making Floor: %d,%d,%d", c + xBounds, d + yBounds, z);
+					rdNum = rand() % (8 - 1 + 1) + 1;
+					slog("RDNUM: %d", rdNum);
+
+					if (rdNum == 1)
+					{
+						//slog("FREEZING!");
+						tileType = TT_FREEZE; //tileEntityNew(TT_FREEZE, gfc_vector3d(x, y, z));
+
+					}
+					else if (rdNum == 2)
+					{
+						tileType = TT_GRAVITY;//tempTile = tileEntityNew(TT_GRAVITY, gfc_vector3d(x, y, z));
+					}
+					else if (rdNum == 3)
+					{
+						tileType = TT_ENEMY_SPAWNER;
+					}
+					else if (rdNum == 4)
+					{
+						tileType = TT_QUAKE;//tempTile = tileEntityNew(TT_QUAKE, gfc_vector3d(x, y, z));
+					}
+					else if (rdNum == 5)
+					{
+						tileType = TT_FLING;//tempTile = tileEntityNew(TT_FLING, gfc_vector3d(x, y, z));
+					}
+					else
+					{
+						tileType = TT_FLOOR;//tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(x, y, z));
+					}
+
 					if (xBounds < 0 && yBounds < 0)
 					{
 						slog("\n\n\n\n\nHERE! : %d and %d", ((-1 * c) + xBounds), (-1 * d) + yBounds);
-						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d((-1 * c) - xBounds - tempXBounds, (-1 * d) - yBounds - tempYBounds, z));
+						tempTile = tileEntityNew(tileType, gfc_vector3d((-1 * c) - xBounds - tempXBounds, (-1 * d) - yBounds - tempYBounds, z));
 					}
 					else if (xBounds < 0)
 					{
 						slog("\n\n\n\n\nHERE! : %d and %d", ((-1 * c) + xBounds), d + yBounds);
-						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d((-1 * c) - xBounds - tempXBounds, d + yBounds, z));
+						tempTile = tileEntityNew(tileType, gfc_vector3d((-1 * c) - xBounds - tempXBounds, d + yBounds, z));
 					}
 					else if (yBounds < 0)
 					{
 						slog("\n\n\n\n\nHERE! : %d and %d", (c + xBounds), (-1 * d) + yBounds);
-						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds, (-1 * d) - yBounds - tempYBounds, z));
+						tempTile = tileEntityNew(tileType, gfc_vector3d(c + xBounds, (-1 * d) - yBounds - tempYBounds, z));
 					}
 					else
 					{
-						tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(c + xBounds + tempXBounds, d + yBounds + tempYBounds, z));
+						tempTile = tileEntityNew(tileType, gfc_vector3d(c + xBounds + tempXBounds, d + yBounds + tempYBounds, z));
 					}
 				}
 				else

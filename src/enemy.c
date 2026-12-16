@@ -370,6 +370,7 @@ void enemyUpdate(Entity* self)
 	
 	if (!self || !self->_inUse)
 	{
+		slog("Enemy has no self!");
 		return;
 	}
 	
@@ -378,6 +379,7 @@ void enemyUpdate(Entity* self)
 
 	if (!data)
 	{
+		slog("Enemy has no data!");
 		return;
 	}
 
@@ -393,6 +395,7 @@ void enemyUpdate(Entity* self)
 			}
 
 		case ROLE_TRASH:
+			//slog("Direction: %d", data->currentDirection);
 			moveV = move(self, data->currentDirection, moveV);
 			break;
 
@@ -892,7 +895,7 @@ GFC_Vector3D move(Entity* self, Uint8 direction, GFC_Vector3D move)
 	default:
 
 		slog("No real direction given for monster movement!");
-		return;
+		return gfc_vector3d(0, 0, 0);
 
 
 	}

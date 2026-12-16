@@ -235,7 +235,7 @@ void entityUpdate(Entity* self)
 	
 
 	//Temp disabling while I am testing the level generator! - ME
-	//levelPosCheck(level, self);
+	levelPosCheck(level, self);
 
 	/*
 	bounds = levelBoundsCheck(getLevel(), self->bounds);
@@ -531,6 +531,7 @@ void entityKillAll()
 			continue;
 
 		entityFree(&entityManager.entityList[c]);
+		
 	}
 }
 
