@@ -515,6 +515,24 @@ void entityClose()
 	slog("Entity System Closed!");
 }
 
+/*
+	Kills every entity without closing the manager!
+	Used when changing levels!
+*/
+void entityKillAll()
+{
+	int c;
+	for (c = 0; c < entityManager.maxEnts; c++)
+	{
+		if (thePlayer && thePlayer == &entityManager.entityList[c])
+			continue;
+
+		if (theCamera && theCamera == &entityManager.entityList[c])
+			continue;
+
+		entityFree(&entityManager.entityList[c]);
+	}
+}
 
 void setPlayer(Entity* newPlayer)
 {

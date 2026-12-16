@@ -228,6 +228,6 @@ GFC_Vector3D deltaVelocity(Entity* self);
 
 //void moveCheck(Entity* self, Entity* toucher);
 
-
+void entityKillAll();
 
 #endif

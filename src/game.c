@@ -39,6 +39,17 @@ static float fps = 0;
 void parse_arguments(int argc,char *argv[]);
 void game_frame_delay();
 
+
+typedef enum
+{
+    LS_NONE = 0,
+    LS_MAIN_MENU,
+    LS_MAIN_LEVEL,
+    LS_CUSTOM
+}LevelState;
+
+
+
 void exitGame()
 {
     _done = 1;
@@ -56,7 +67,8 @@ int main(int argc,char *argv[])
     Level* level;
     Entity* player;
 
-    Uint8 paused;
+    Uint8 paused = 0;
+    Uint8 newLevel = 0;
 
     paused = 0;
 
@@ -120,7 +132,7 @@ int main(int argc,char *argv[])
     //Entity* wall3 = spawnWall(gfc_vector3d(50, 50, 0), dino);
 
     //level = levelLoadTest();
-    level = genTest();
+    level = mainMenu();
 
     //Entity* enemy = enemyEntityNew(gfc_vector3d(20, 20, 0), ROLE_SUICIDER);
     //Entity* enemy2 = enemyEntityNew(gfc_vector3d(20, 20, 0), ROLE_TRASH);
@@ -149,6 +161,35 @@ int main(int argc,char *argv[])
         //3D draw
         
         //slog("Mouse X: %f\nMouse Y: %f", gf2d_mouse_get_position().x, gf2d_mouse_get_position().y);
+
+        if (newLevel)
+        {
+            //Change the level
+            killLevel();
+            switch (newLevel)
+            {
+                case LS_MAIN_MENU:
+                    //Load main menu
+                    level = mainMenu();
+                    break;
+
+                case LS_MAIN_LEVEL:
+                    //Load main level
+                    level = genTest();
+                    break;
+
+                case LS_CUSTOM:
+
+                    //Load the level editor thing?
+
+                    break;
+
+                default:
+                    slog("No level enum for this level!");
+            }
+
+            newLevel = 0;
+        }
         
         switch (paused)
         {
@@ -176,6 +217,16 @@ int main(int argc,char *argv[])
             {
                 paused = 1;
             }
+        }
+
+        if (gfc_input_key_pressed("o"))
+        {
+            newLevel = LS_MAIN_LEVEL;
+        }
+
+        if (gfc_input_key_pressed("i"))
+        {
+            newLevel = LS_MAIN_MENU;
         }
 
 

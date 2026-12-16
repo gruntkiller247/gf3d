@@ -77,6 +77,17 @@ typedef enum
 
 }LevelTiles;
 
+/*
+typedef enum
+{
+	LS_ERROR = 0,
+	LS_NORMAL,
+	LS_NEW_LEVEL,
+	LS_END_GAME,
+	LEVELS_UNTILL_SHOP = 4
+}Level_Status;
+*/
+
 
 Level* levelNew();
 
@@ -98,5 +109,9 @@ Uint8 levelBoundsCheck(Level* level, GFC_Box aabb);
 void levelPosCheck(Level* level, Entity* self);
 
 Level* genTest();
+
+Level* mainMenu();
+
+void killLevel();
 
 #endif

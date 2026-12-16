@@ -6,6 +6,7 @@
 #include "wall.h"
 #include "tile.h"
 #include "gfc_matrix.h"
+#include "UI.h"
 
 typedef struct
 {
@@ -479,7 +480,7 @@ Level* genTest()
 	level->roomSize = roomSize;
 	//Door tile is floor tile but black!
 
-	numDoors = makeRoom(level, roomSize,xBounds,yBounds, cDepth,D_NONE);
+	makeRoom(level, roomSize,xBounds,yBounds, cDepth,D_NONE);
 	cDepth++;
 
 	room = malloc(sizeof(Room));
@@ -1165,4 +1166,33 @@ Uint32 levelGetTileIndex(Level* level, Uint16 x, Uint16 y)
 	}
 
 	//return y * level->tileSize.x
+}
+
+void killLevel()
+{
+	entityKillAll();
+}
+
+Level* mainMenu()
+{
+	Level* level;
+	Entity* tempTile;
+	Uint16 xBounds, yBounds = 0;
+
+	level = levelNew();
+
+	if (!level)
+	{
+		slog("Failed to create the main menu level!");
+		return NULL;
+	}
+
+	tempTile = tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(0, 0, 0));;
+	tempTile->_inUse = 0;
+	xBounds = tempTile->bounds.w;
+	yBounds = tempTile->bounds.h;
+
+	makeRoom(level, 10, xBounds, yBounds, 0, D_NONE);
+
+	//Load the button + Menu UI stuff
 }

@@ -1,0 +1,6 @@
+{
+  "model": {
+    "obj": "models/sign/sign.obj",
+    "texture": "models/sign/sign.png"
+  }
+}

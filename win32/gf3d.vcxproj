@@ -122,13 +122,16 @@
     <ClInclude Include="..\gfc\simple_json\include\simple_json_value.h" />
     <ClInclude Include="..\gfc\simple_logger\include\simple_logger.h" />
     <ClInclude Include="..\include\bomb.h" />
+    <ClInclude Include="..\include\button.h" />
     <ClInclude Include="..\include\camera.h" />
     <ClInclude Include="..\include\draw.h" />
     <ClInclude Include="..\include\enemy.h" />
     <ClInclude Include="..\include\entity.h" />
     <ClInclude Include="..\include\gf2d_actor.h" />
     <ClInclude Include="..\include\gf2d_camera.h" />
+    <ClInclude Include="..\include\gf2d_draw.h" />
     <ClInclude Include="..\include\gf2d_font.h" />
+    <ClInclude Include="..\include\gf2d_graphics.h" />
     <ClInclude Include="..\include\gf2d_mouse.h" />
     <ClInclude Include="..\include\gf2d_sprite.h" />
     <ClInclude Include="..\include\gf3d_buffers.h" />
@@ -156,6 +159,7 @@
     <ClInclude Include="..\include\player.h" />
     <ClInclude Include="..\include\projectile.h" />
     <ClInclude Include="..\include\tile.h" />
+    <ClInclude Include="..\include\UI.h" />
     <ClInclude Include="..\include\wall.h" />
   </ItemGroup>
   <ItemGroup>
@@ -188,6 +192,7 @@
     <ClCompile Include="..\gfc\src\gfc_vector.c" />
     <ClCompile Include="..\gfc\src\miniz.c" />
     <ClCompile Include="..\src\bomb.c" />
+    <ClCompile Include="..\src\button.c" />
     <ClCompile Include="..\src\camera.c" />
     <ClCompile Include="..\src\draw.c" />
     <ClCompile Include="..\src\enemy.c" />
@@ -196,6 +201,7 @@
     <ClCompile Include="..\src\gf2d_actor.c" />
     <ClCompile Include="..\src\gf2d_camera.c" />
     <ClCompile Include="..\src\gf2d_font.c" />
+    <ClCompile Include="..\src\gf2d_graphics.c" />
     <ClCompile Include="..\src\gf2d_mouse.c" />
     <ClCompile Include="..\src\gf2d_sprite.c" />
     <ClCompile Include="..\src\gf3d_buffers.c" />
@@ -222,6 +228,7 @@
     <ClCompile Include="..\src\player.c" />
     <ClCompile Include="..\src\projectile.c" />
     <ClCompile Include="..\src\tile.c" />
+    <ClCompile Include="..\src\UI.c" />
     <ClCompile Include="..\src\wall.c" />
   </ItemGroup>
   <ItemGroup>
