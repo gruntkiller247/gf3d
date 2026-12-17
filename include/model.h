@@ -20,6 +20,9 @@ typedef struct
     GFC_Matrix4     view;
     GFC_Matrix4     proj;
     GFC_Vector4D    color;
+
+	GFC_Vector4D ambientColor;
+	GFC_Vector3D sun;
 }ModelUBO;
 
 Model* model_load(const char* filename);

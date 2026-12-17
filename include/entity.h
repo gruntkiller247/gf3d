@@ -242,4 +242,6 @@ void resetPlayer();
 
 void killPlayer();
 
+void entityThinkUpdatePlayer();
+
 #endif

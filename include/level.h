@@ -45,10 +45,12 @@ typedef struct
 
 	//Kehoe aid
 	Uint8 *tileSet;
-	GFC_Vector2I tileSize; //Make functions
+	GFC_Vector2D tileSize; //Make functions
 	Uint8 depth;			//Max depth a room can go!
 	Uint8 roomSize;
 
+	GFC_Vector3D sunPos;
+	GFC_Vector4D ambientColor;
 	
 }Level;
 
@@ -112,6 +114,26 @@ Level* genTest();
 
 Level* mainMenu();
 
+Level* viewDungeon();
+
 void killLevel(Level* level);
+
+GFC_Vector3D getLevelSunPos();
+
+GFC_Vector4D getLevelAmbientColor();
+
+void customDepthChange(Uint8 isAdd);
+
+void customDungeonRoomSize(Uint8 isAdd);
+
+void customDungeonSpawners();
+
+void customDungeonFreeze();
+
+void customDungeonGravity();
+
+void customDungeonFling();
+
+void customDungeonQuake();
 
 #endif

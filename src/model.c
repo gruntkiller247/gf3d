@@ -6,7 +6,9 @@
 #include "gf3d_commands.h"
 #include "gf2d_sprite.h"
 #include "simple_logger.h"
+#include "gfc_vector.h"
 #include "gf3d_mesh.h"
+#include "level.h"
 
 typedef struct
 {
@@ -113,7 +115,7 @@ void model_free(Model* model)
 
 	model->_refCount--;
 
-	if (!model->_refCount == 0)
+	if (model->_refCount == 0)
 	{
 		model_delete(model);
 	}
@@ -365,6 +367,11 @@ ModelUBO model_get_ubo(GFC_Matrix4 modelMat,GFC_Color colormod)
 	ModelUBO ubo = { 0 };
 	GFC_Matrix4 view;
 	GFC_Matrix4 projection;
+
+
+	
+
+
 	//gfc_matrix4_copy(ubo.model,modelMat);
 	memcpy(ubo.model, modelMat, sizeof(GFC_Matrix4));
 
@@ -378,6 +385,8 @@ ModelUBO model_get_ubo(GFC_Matrix4 modelMat,GFC_Color colormod)
 
 	
 	ubo.color = gfc_color_to_vector4f(colormod);
+	ubo.ambientColor = gfc_vector4d(1.0f, 1.0f, 1.0f, 0.75f);
+	ubo.sun = gfc_vector3d(0, 0, 0);
 
 	/*
 	gfc_matrix4_slog(ubo.model); 
@@ -404,6 +413,11 @@ void gf3d_model_queue_render(Model* model,GFC_Matrix4 mat,GFC_Color colormod)
 	//slog("Model Queue render starting!");
 
 	ModelUBO ubo = model_get_ubo(mat, colormod);
+
+
+	ubo.sun = getLevelSunPos();
+	ubo.ambientColor = getLevelAmbientColor();
+
 	gf3d_mesh_queue_render(model->mesh,modelManager.pipe,&ubo ,model->texture); //IDK
 	//gf3d_pipeline_queue_render(model_manager.pipe,mesh);
 }
@@ -417,6 +431,7 @@ void gf3d_mesh_reset_pipes()
 */
 
 //become Sky
+/*
 void sky_queue_render(Model* model, GFC_Matrix4 mat,GFC_Color color)
 {
 	//IDK
@@ -425,10 +440,12 @@ void sky_queue_render(Model* model, GFC_Matrix4 mat,GFC_Color color)
 		return;
 
 	ubo = model_get_ubo(mat, color);
-	
+
+
 	//I think this is wrong
 	gf3d_mesh_queue_render(model->mesh,modelManager.pipe,&ubo,model->texture);
 }
+*/
 
 Pipeline* model_get_pipeline()
 {

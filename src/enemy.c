@@ -550,7 +550,8 @@ void enemyUpdate(Entity* self)
 					break;
 
 				default:
-					slog("I am some other state!");
+					slog("I am some other state! I am killing myself!");
+					self->_inUse = 0;
 					break;
 			}
 

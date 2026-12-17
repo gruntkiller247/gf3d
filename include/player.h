@@ -10,7 +10,7 @@ typedef struct Player_S
 	Entity* camera;
 	GFC_Vector2D playerRotation;
 	float panSpeed;
-
+	Uint8 canAttack;
 }PlayerData;
 
 typedef enum
@@ -31,6 +31,6 @@ void playerTouch(Entity* self, Entity* toucher);
 
 void playerDraw(Entity* self);
 
-
+void canAttack(Entity* player, Uint8 thing);
 
 #endif

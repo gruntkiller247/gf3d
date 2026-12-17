@@ -465,11 +465,20 @@ void entityFree(Entity* self)
 
 	if (self->free)
 	{
+		//slog("Freeing entity id: %d", self->id);
 		self->free(self);
+		
 	}
 
 	model_free(self->model);
+
+	if (self->model2)
+	{
+		model_free(self->model2);
+	}
+
 	memset(self, 0, sizeof(Entity));
+	//free(self);
 }
 
 void entityFreeAll()
@@ -603,6 +612,51 @@ void killPlayer()
 	player->hp = (Uint8)0;
 }
 
+void entityThinkUpdatePlayer()
+{
+	if (!thePlayer)
+	{
+		slog("No player to think and update!");
+		return;
+	}
+
+	if (!theCamera)
+	{
+		slog("No camera to think and update!");
+		return;
+	}
+
+	if (theCamera->think)
+	{
+		theCamera->think(theCamera);
+	}
+
+	if (thePlayer->think)
+	{
+		thePlayer->think(thePlayer);
+	}
+
+	if (!theCamera->reverseGravity)
+	{
+		theCamera->position.z -= 0.3f;
+	}
+
+
+	if (!thePlayer->reverseGravity)
+	{
+		thePlayer->position.z -= 0.3f;
+	}
+
+	if (theCamera->update)
+	{
+		theCamera->update(theCamera);
+	}
+
+	if (thePlayer->update)
+	{
+		thePlayer->update(thePlayer);
+	}
+}
 
 
 //IDK if I need this

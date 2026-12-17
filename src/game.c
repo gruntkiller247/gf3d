@@ -72,6 +72,7 @@ int main(int argc,char *argv[])
     Uint8 levelCooldown = 300;
     Uint8 levelCounter = 0;
     Uint8 lastLevel = 0;
+    Uint8 isDungeon = 0;
 
     paused = 0;
 
@@ -170,30 +171,38 @@ int main(int argc,char *argv[])
             levelCounter = 0;
             //Change the level
             killLevel(level);
+            player->hp = player->maxHp;
 
             switch (newLevel)
             {
-            case LS_MAIN_MENU:
-                //Load main menu
-                level = mainMenu();
-                break;
+                case LS_MAIN_MENU:
+                    //Load main menu
+                    level = mainMenu();
+                    isDungeon = 0;
+                    canAttack(player,1);
+                    break;
 
-            case LS_MAIN_LEVEL:
-                //Load main level
-                level = genTest();
-                break;
+                case LS_MAIN_LEVEL:
+                    //Load main level
+                    level = genTest();
+                    isDungeon = 0;
+                    canAttack(player,1);
+                    break;
 
-            case LS_CUSTOM:
+                case LS_CUSTOM:
 
-                //Load the level editor thing?
+                    //Load the level editor thing?
+                    level = viewDungeon();
+                    isDungeon = 1;
+                    canAttack(player,0);
 
-                break;
+                    break;
 
-            default:
-                slog("No level enum for this level!");
-            }
+                default:
+                    slog("No level enum for this level!");
+                }
 
-            newLevel = 0;
+                newLevel = 0;
             
         }
         else
@@ -201,9 +210,10 @@ int main(int argc,char *argv[])
             newLevel = 0;
         }
         
-        
-        switch (paused)
+        if (!isDungeon)
         {
+            switch (paused)
+            {
             case 1:
                 entityDrawAll();
                 break;
@@ -216,7 +226,93 @@ int main(int argc,char *argv[])
                 //levelDraw(level);
 
                 break;
+            }
+
+            if (gfc_input_key_pressed("'"))
+            {
+                killPlayer();
+            }
         }
+        else
+        {
+            entityThinkUpdatePlayer();
+            entityFreeAll();
+            entityTouchAll();
+            entityDrawAll();
+
+            //Do checks to increase room size etc
+
+            // killLevel
+            //level = rebuildLevel();
+
+            if (gfc_input_key_pressed("h"))
+            {
+                //H increases the room's size by 1
+                customDungeonRoomSize(1);
+                slog("\nIncreased the dungeon's room size by 1!");
+            }
+            
+            if (gfc_input_key_pressed("j"))
+            {
+                //J Decreases the room's size by 1 to a min of 3
+                customDungeonRoomSize(0);
+                slog("\nDecreased the dungeon's room size by 1!");
+            }
+
+            if (gfc_input_key_pressed("n"))
+            {
+                //N Increases the depth by 1
+
+                customDepthChange(1);
+                slog("\nIncreased the dungeon's depth by 1!");
+            }
+
+            if (gfc_input_key_pressed("m"))
+            {
+                //M Decreases the depth by 1 to a min of 3
+
+                customDepthChange(0);
+                slog("\Decreased the dungeon's depth by 1!");
+            }
+
+            if (gfc_input_key_pressed("1"))
+            {
+                customDungeonSpawners();
+                slog("Dungeon can now spawn spawners!");
+            }
+
+            if (gfc_input_key_pressed("2"))
+            {
+                customDungeonFreeze();
+                slog("Dungeon can now spawn freeze traps!");
+            }
+
+            if (gfc_input_key_pressed("3"))
+            {
+                customDungeonGravity();
+                slog("Dungeon can now spawn gravity traps!");
+            }
+
+            if (gfc_input_key_pressed("4"))
+            {
+                customDungeonFling();
+                slog("Dungeon can now spawn fling traps!");
+            }
+
+            if (gfc_input_key_pressed("5"))
+            {
+                customDungeonQuake();
+                slog("Dungeon can now spawn Quake Power ups!");
+            }
+
+            if (gfc_input_key_pressed("k"))
+            {
+                killLevel(level);
+                level = viewDungeon();
+                slog("Remakin the level!");
+            }
+        }
+        
 
         if (isPlayerDead())
         {
@@ -261,16 +357,23 @@ int main(int argc,char *argv[])
 
             }
 
-            if (gfc_input_key_pressed("'"))
+            if (gfc_input_key_pressed("u"))
             {
-                killPlayer();
+                if (levelCounter > levelCooldown)
+                {
+                    lastLevel = newLevel;
+                    newLevel = LS_CUSTOM;
+                }
+
             }
+
+
 
             levelCounter++;
         }
 
         
-
+        //gf2d_font_draw_line_tag("POOP!",FT_H1,GFC_COLOR_WHITE,gfc_vector2d(20,20));
 
        
         //2D draws
@@ -279,7 +382,10 @@ int main(int argc,char *argv[])
         gf2d_mouse_draw();
 
         gf3d_vgraphics_render_end();
-        if (gfc_input_command_down("exit"))_done = 1; // exit condition
+        if (gfc_input_command_down("exit"))
+        {
+            _done = 1; // exit condition
+        }
         game_frame_delay();
     }    
     vkDeviceWaitIdle(gf3d_vgraphics_get_default_logical_device());    

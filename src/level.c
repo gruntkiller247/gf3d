@@ -22,8 +22,19 @@ static Uint8 maxDepth = 4;
 Level* levelLoadTest();
 
 void setLevel(Level* inLevel);
-GFC_List* makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uint8 depth, Uint8 direction);
+GFC_List* makeRoom(Uint8 isCustom, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uint8 depth, Uint8 direction);
 int validateRooms(GFC_List* rooms, Room* compareDoor);
+
+//Custom level stuff
+static Uint8 depthDungeon = 3;
+static Uint8 roomSizeDungeon = 3;
+
+static Uint8 canSpawners = 1;
+static Uint8 canFreeze = 1;
+static Uint8 canGravity = 1;
+static Uint8 canFling = 1;
+static Uint8 canQuake = 1;
+
 
 Level* levelNew()
 {
@@ -57,6 +68,8 @@ Level* levelNew()
 	level->bounds = gfc_box(-10000,-10000,-10,100000,100000,50);
 	
 	level->backgroundMusic = NULL;
+	level->sunPos = gfc_vector3d(0, 0, 0);
+	level->ambientColor = gfc_vector4d(1,1,1,0.25);
 
 	setLevel(level);
 
@@ -167,6 +180,7 @@ void levelFree(Level* level)
 		slog("Floor plan needs to free tiles!");
 		gfc_list_delete(level->floorPlan);
 		free(level->floorPlan);
+		level->floorPlan = NULL;
 	}
 
 	
@@ -481,7 +495,7 @@ Level* genTest()
 	level->roomSize = roomSize;
 	//Door tile is floor tile but black!
 
-	makeRoom(level, roomSize,xBounds,yBounds, cDepth,D_NONE);
+	makeRoom(0, roomSize,xBounds,yBounds, cDepth,D_NONE);
 	cDepth++;
 
 	room = malloc(sizeof(Room));
@@ -612,12 +626,12 @@ Level* genTest()
 					if (cy > 0)
 					{
 						//North West
-						makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_NORTHWEST);
+						makeRoom(0, roomSize, xBounds, yBounds, cDepth, D_NORTHWEST);
 					}
 					else
 					{
 						//North East
-						makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_NORTHEAST);
+						makeRoom(0, roomSize, xBounds, yBounds, cDepth, D_NORTHEAST);
 					}
 				}
 				else
@@ -627,12 +641,12 @@ Level* genTest()
 					if (cy > 0)
 					{
 						//South West
-						makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_SOUTHWEST);
+						makeRoom(0, roomSize, xBounds, yBounds, cDepth, D_SOUTHWEST);
 					}
 					else
 					{
 						//South East
-						makeRoom(level, roomSize, xBounds, yBounds, cDepth, D_SOUTHEAST);
+						makeRoom(0, roomSize, xBounds, yBounds, cDepth, D_SOUTHEAST);
 					}
 				}
 			}
@@ -652,7 +666,7 @@ Level* genTest()
 					room->depth = cDepth;
 					lastDirDiag = 0;
 
-					makeRoom(level, roomSize, xBounds, yBounds, cDepth, rnum);
+					makeRoom(0, roomSize, xBounds, yBounds, cDepth, rnum);
 				}
 
 			}
@@ -690,6 +704,9 @@ Level* genTest()
 		}
 	};
 
+
+	level->sunPos = gfc_vector3d(0, 0, 40);
+	level->ambientColor = gfc_vector4d(1, 1, 1, 0.55);
 	//level->floorPlan = rooms;
 	return level;
 }
@@ -742,7 +759,7 @@ int validateRooms(GFC_List* rooms, Room* compareDoor)
 	Depth is used to determine if a door should be made or not. Rolls a die. At depth of maxDepth no doors are made!
 	Scale is a vec3 that is added to the position of each tile.
 */
-GFC_List* makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uint8 depth, Uint8 direction)
+GFC_List* makeRoom(Uint8 isCustom, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds, Uint8 depth, Uint8 direction)
 {
 	Uint8 c, d,z = 0;
 	Entity* tempTile;
@@ -756,6 +773,7 @@ GFC_List* makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds
 	Uint8 numDoors = 0;
 	Uint8 rdNum;
 	Uint8 tileType = 0;
+	Uint8 count = 0;
 
 	GFC_List* doors;
 
@@ -985,37 +1003,87 @@ GFC_List* makeRoom(Level* level, Uint16 roomSize, Uint16 xBounds, Uint16 yBounds
 
 				if (!dof || depth >= maxDepth)
 				{
-					//slog("Making Floor: %d,%d,%d", c, d, z);
-					//slog("Making Floor: %d,%d,%d", c + xBounds, d + yBounds, z);
-					rdNum = rand() % (8 - 1 + 1) + 1;
-					slog("RDNUM: %d", rdNum);
 
-					if (rdNum == 1)
+					if (isCustom)
 					{
-						//slog("FREEZING!");
-						tileType = TT_FREEZE; //tileEntityNew(TT_FREEZE, gfc_vector3d(x, y, z));
+						rdNum = rand() % (8 - 1 + 1) + 1;
+						//slog("RDNUM: %d", rdNum);
 
-					}
-					else if (rdNum == 2)
-					{
-						tileType = TT_GRAVITY;//tempTile = tileEntityNew(TT_GRAVITY, gfc_vector3d(x, y, z));
-					}
-					else if (rdNum == 3)
-					{
-						tileType = TT_ENEMY_SPAWNER;
-					}
-					else if (rdNum == 4)
-					{
-						tileType = TT_QUAKE;//tempTile = tileEntityNew(TT_QUAKE, gfc_vector3d(x, y, z));
-					}
-					else if (rdNum == 5)
-					{
-						tileType = TT_FLING;//tempTile = tileEntityNew(TT_FLING, gfc_vector3d(x, y, z));
+						if (rdNum == 1)
+						{
+							//slog("FREEZING!");
+							tileType = TT_FREEZE; //tileEntityNew(TT_FREEZE, gfc_vector3d(x, y, z));
+
+						}
+						else if (rdNum == 2)
+						{
+							if (canGravity)
+								tileType = TT_GRAVITY;//tempTile = tileEntityNew(TT_GRAVITY, gfc_vector3d(x, y, z));
+							else
+								goto floor;
+						}
+						else if (rdNum == 3)
+						{
+							if(canSpawners)
+								tileType = TT_ENEMY_SPAWNER;
+							else
+								goto floor;
+						}
+						else if (rdNum == 4)
+						{
+							if(canQuake)
+								tileType = TT_QUAKE;//tempTile = tileEntityNew(TT_QUAKE, gfc_vector3d(x, y, z));
+							else
+								goto floor;
+						}
+						else if (rdNum == 5)
+						{
+							if(canFling)
+								tileType = TT_FLING;//tempTile = tileEntityNew(TT_FLING, gfc_vector3d(x, y, z));
+							else
+								goto floor;
+						}
+						else
+						{
+							floor:
+							tileType = TT_FLOOR;//tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(x, y, z));
+						}
 					}
 					else
 					{
-						tileType = TT_FLOOR;//tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(x, y, z));
+						rdNum = rand() % (8 - 1 + 1) + 1;
+						slog("RDNUM: %d", rdNum);
+
+						if (rdNum == 1)
+						{
+							//slog("FREEZING!");
+							tileType = TT_FREEZE; //tileEntityNew(TT_FREEZE, gfc_vector3d(x, y, z));
+
+						}
+						else if (rdNum == 2)
+						{
+							tileType = TT_GRAVITY;//tempTile = tileEntityNew(TT_GRAVITY, gfc_vector3d(x, y, z));
+						}
+						else if (rdNum == 3)
+						{
+							tileType = TT_ENEMY_SPAWNER;
+						}
+						else if (rdNum == 4)
+						{
+							tileType = TT_QUAKE;//tempTile = tileEntityNew(TT_QUAKE, gfc_vector3d(x, y, z));
+						}
+						else if (rdNum == 5)
+						{
+							tileType = TT_FLING;//tempTile = tileEntityNew(TT_FLING, gfc_vector3d(x, y, z));
+						}
+						else
+						{
+							tileType = TT_FLOOR;//tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(x, y, z));
+						}
 					}
+					//slog("Making Floor: %d,%d,%d", c, d, z);
+					//slog("Making Floor: %d,%d,%d", c + xBounds, d + yBounds, z);
+
 
 					if (xBounds < 0 && yBounds < 0)
 					{
@@ -1190,7 +1258,6 @@ void setLevel(Level* inLevel)
 }
 
 
-
 Uint32 levelGetTileIndex(Level* level, Uint16 x, Uint16 y)
 {
 	if (!level)
@@ -1240,7 +1307,407 @@ Level* mainMenu()
 
 	makeRoom(level, 10, xBounds, yBounds, 0, D_NONE);
 
-	temp = enemyEntityNew(gfc_vector3d(20,20,10),ROLE_FLY_SNIP);
+	
+
+	level->sunPos = gfc_vector3d(0, 0, 40);
+	level->ambientColor = gfc_vector4d(1, 1, 1, 0.75);
 
 	//Load the button + Menu UI stuff
+	//temp = enemyEntityNew(gfc_vector3d(20, 20, 10), ROLE_FLY_SNIP);
+}
+
+Level* viewDungeon()
+{
+	Level* level;
+	Entity* player;
+	Entity* tempTile;
+	Uint16 xBounds, yBounds = 0;
+	Entity* temp;
+
+	Uint8 count = 0;
+
+	int cx = 0, cy = 0; //Current position of where I am walking
+	int lx = 0, ly = 0; //Last position I was at
+	Uint32 cDepth = 0;
+
+	GFC_List* rooms = gfc_list_new();
+	Room* room;
+	Uint8 walkDir = 0; //The direction I starting walking on this snake!
+	Uint8 lastDir = 0; //Last Direction I drunk walked
+	Uint8 rnum = 0;  //Current Direction to drunk walk
+	Uint8 lastDirDiag = 0;
+	Uint8 end = 0;
+
+	level = levelNew();
+
+	if (!level)
+	{
+		slog("Failed to create the main menu level!");
+		return NULL;
+	}
+
+	player = getPlayer();
+
+	if (!player)
+	{
+		slog("Failed to get the player when loading new level!");
+		return NULL;
+	}
+
+	player->position = gfc_vector3d(40, 40, 10);
+
+	tempTile = tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(0, 0, 0));;
+	tempTile->_inUse = 0;
+	xBounds = tempTile->bounds.w;
+	yBounds = tempTile->bounds.h;
+
+	makeRoom(level, roomSizeDungeon, xBounds, yBounds, depthDungeon, D_NONE);
+
+	//temp = enemyEntityNew(gfc_vector3d(20, 20, 10), ROLE_FLY_SNIP);
+
+	level->sunPos = gfc_vector3d(0, 0, 40);
+	level->ambientColor = gfc_vector4d(1, 1, 1, 0.75);
+
+	while (!end)
+	{
+		//1,3,5, or 7
+
+		if (!lastDir)
+		{
+			//If this is my first step, I can never walk to a D_NONE!
+			rnum = rand() % 4;
+			//walkDir = rnum;
+		}
+		else
+		{
+			rnum = rand() % 4;
+
+			/*
+			while (rnum == lastDir)
+			{
+				rnum = rand() % 4;
+			}
+			*/
+		}
+		lx = cx;
+		ly = cy;
+
+		switch (rnum)
+		{
+		case 1:
+			rnum = D_NORTH;
+			cx++;
+			break;
+
+		case 2:
+			rnum = D_EAST;
+			cy--;
+			break;
+
+		case 3:
+			rnum = D_SOUTH;;
+			cx--;
+			break;
+
+		default:
+			rnum = D_WEST;
+			cy++;
+			break;
+		}
+
+		if (abs(cx) >= depthDungeon || abs(cy) >= depthDungeon)
+		{
+			slog("We have gone far enough!");
+			slog("CX: %d CY: %d", cx, cy);
+			//This where I need to reset to 0,0 and choose a new 'door' to walk through
+			end = 1;
+		}
+
+
+		room = malloc(sizeof(Room));
+
+		if (!room)
+		{
+			slog("Failed to make door!");
+			gfc_list_delete(rooms);
+			return;
+		}
+
+		room->x = cx;
+		room->y = cy;
+
+		//slog("CX: %d CY: %d", cx, cy);
+		//slog("rnum: %d", rnum);
+		//slog("Last Dir: %d", lastDir);
+		//slog("Depth: %d\n\n", cDepth);
+
+		if (validateRooms(rooms, room))
+		{
+			//Make door
+			//Keep walking then 
+			// pick a direction that is not the same as the way we just were walking
+			gfc_list_append(rooms, room);
+
+
+			//Need to check if the room should be spawned diagonolly!
+			if (!lastDirDiag && cx != 0 && cy != 0)
+			{
+				//It is diagonal
+				//Need to figure out in what direction
+				cDepth = max(abs(cx), abs(cy));//abs(cx) + abs(cy); //max(cx, cy); //max(abs(cx), abs(cy));
+
+				if (cDepth == 0)
+				{
+					slog("We have a diagonal issue!");
+					end = 1;
+				}
+				else
+				{
+					room->depth = cDepth;
+					lastDirDiag = 1;
+				}
+
+
+
+				if (cx > 0)
+				{
+					//North
+
+					if (cy > 0)
+					{
+						//North West
+						makeRoom(level, roomSizeDungeon, xBounds, yBounds, cDepth, D_NORTHWEST);
+					}
+					else
+					{
+						//North East
+						makeRoom(level, roomSizeDungeon, xBounds, yBounds, cDepth, D_NORTHEAST);
+					}
+				}
+				else
+				{
+					//South
+
+					if (cy > 0)
+					{
+						//South West
+						makeRoom(level, roomSizeDungeon, xBounds, yBounds, cDepth, D_SOUTHWEST);
+					}
+					else
+					{
+						//South East
+						makeRoom(level, roomSizeDungeon, xBounds, yBounds, cDepth, D_SOUTHEAST);
+					}
+				}
+			}
+			else
+			{
+				//It is horizontal/vertical, dir does not change
+				cDepth = abs(cx) + abs(cy);
+
+				if (cDepth == 0)
+				{
+					slog("We have an issue! Ending walk!");
+					slog("cx: %d cy: %d", cx, cy);
+					end = 1;
+				}
+				else
+				{
+					room->depth = cDepth;
+					lastDirDiag = 0;
+
+					makeRoom(level, roomSizeDungeon, xBounds, yBounds, cDepth, rnum);
+				}
+
+			}
+
+
+			lastDir = rnum;
+		}
+		else
+		{
+			//We are done walking because we stepped on ourself or hit max depth
+			slog("WE HIT THE END CONDITION FOR THE DRUNK WALK!");
+			end = 1;
+		}
+
+
+
+
+		//makeRoom(level, roomSize, xBounds, yBounds, cDepth, rnum);
+
+		if (end == 1)
+		{
+			count++;
+			if (count < 4)
+			{
+				end = 0;
+				cx = 0;
+				cy = 0;
+				cDepth = 0;
+			}
+			else
+			{
+
+			}
+
+		}
+	};
+
+	//level->floorPlan = rooms;
+	return level;
+}
+
+
+GFC_Vector3D getLevelSunPos()
+{
+	if (!theLevel)
+	{
+		slog("No level!");
+		return gfc_vector3d(0, 0, 0);
+	}
+	
+	return theLevel->sunPos;
+}
+
+GFC_Vector4D getLevelAmbientColor()
+{
+	if (!theLevel)
+	{
+		slog("No level!");
+		return gfc_vector4d(1, 1, 1, 0.25);
+	}
+	return theLevel->ambientColor;
+}
+
+/*
+	These functions;
+	Adjusts the parameters of the viewDungeon function
+	DOES NOT DESTROY NOR REMAKE THE LEVEL!
+*/
+void customDepthChange(Uint8 isAdd)
+{
+
+	if (isAdd)
+	{
+		if (depthDungeon == UINT8_MAX)
+		{
+			slog("Depth overflow! Cannot add!");
+			return;
+		}
+		else
+		{
+			depthDungeon++;
+			return;
+		}
+	}
+	else
+	{
+		if (depthDungeon <= 3)
+		{
+			slog("Depth underflow! Cannot subtract!");
+			return;
+		}
+		else
+		{
+			depthDungeon--;
+			return;
+		}
+	}
+
+	
+	
+}
+void customDungeonRoomSize(Uint8 isAdd)
+{
+
+	if (isAdd)
+	{
+		if (roomSizeDungeon == UINT8_MAX)
+		{
+			slog("Depth overflow! Cannot add!");
+			return;
+		}
+		else
+		{
+			roomSizeDungeon++;
+			return;
+		}
+	}
+	else
+	{
+		if (roomSizeDungeon <= 3)
+		{
+			slog("Depth underflow! Cannot subtract!");
+			return;
+		}
+		else
+		{
+			roomSizeDungeon--;
+			return;
+		}
+	}
+
+
+
+}
+
+void customDungeonSpawners()
+{
+	if (canSpawners)
+	{
+		canSpawners = 0;
+	}
+	else
+	{
+		canSpawners = 1;
+	}
+}
+
+void customDungeonFreeze()
+{
+	if (canFreeze)
+	{
+		canFreeze = 0;
+	}
+	else
+	{
+		canFreeze = 1;
+	}
+}
+
+void customDungeonGravity()
+{
+	if (canGravity)
+	{
+		canGravity = 0;
+	}
+	else
+	{
+		canGravity = 1;
+	}
+}
+
+void customDungeonFling()
+{
+	if (canFling)
+	{
+		canFling = 0;
+	}
+	else
+	{
+		canFling = 1;
+	}
+}
+
+void customDungeonQuake()
+{
+	if (canQuake)
+	{
+		canQuake = 0;
+	}
+	else
+	{
+		canQuake = 1;
+	}
 }

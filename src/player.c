@@ -81,7 +81,7 @@ Entity* playerEntityNew(GFC_Vector3D position)
 
 	//Camera needs to think after the player!
 	data->camera = cameraEntityNew();
-	
+	data->canAttack = 1;
 
 	if (!data->camera)
 	{
@@ -145,7 +145,7 @@ void playerThink(Entity* self)
 	}
 
 	//slog("Player: %d" + self->ignoreGravity);
-	
+	//slog("I AM DOING IT! I AM THINKING!");
 
 	camera = getCamera();
 
@@ -406,47 +406,50 @@ void playerUpdate(Entity* self)
 		return;
 	}
 
-
-	if (gfc_input_key_pressed("f"))
+	if (data->canAttack)
 	{
-		//Shooting a 'gun'
-		//slog("Shooting test proj!");
-		proj = projectileEntityNew(self->position, self->team, TTL_PROJ_DEFAULT, ROLE_DEFAULT_PROJ);
-
-		if (proj)
+		if (gfc_input_key_pressed("f"))
 		{
-			projectileGiveMove(proj, getForward(self));
+			//Shooting a 'gun'
+			//slog("Shooting test proj!");
+			proj = projectileEntityNew(self->position, self->team, TTL_PROJ_DEFAULT, ROLE_DEFAULT_PROJ);
+
+			if (proj)
+			{
+				projectileGiveMove(proj, getForward(self));
+			}
+		}
+		else if (gfc_input_key_pressed("v"))
+		{
+			temp = getForward(self);
+			gfc_vector3d_add(temp, temp, self->position);
+			proj = projectileEntityNew(temp, self->team, TTL_PROJ_MELEE, ROLE_DEFAULT_PROJ);
+
+		}
+		else if (gfc_input_key_pressed("g"))
+		{
+			proj = bombEntityNew(self->position, self->team, TTL_BOMB_DEFAULT, ROLE_DEFAULT_BOMB);
+		}
+		else if (gfc_input_key_pressed("b"))
+		{
+			proj = bombEntityNew(self->position, self->team, TTL_BOMB_LAVA, ROLE_LAVA_BOMB);
+		}
+		else if (gfc_input_key_pressed("e"))
+		{
+			//Freezing shot, no dmg!
+			proj = projectileEntityNew(self->position, self->team, TTL_PROJ_DEFAULT, ROLE_FREEZE_PROJ);
+
+			if (proj)
+			{
+				projectileGiveMove(proj, getForward(self));
+			}
+		}
+		else
+		{
+
 		}
 	}
-	else if (gfc_input_key_pressed("v"))
-	{
-		temp = getForward(self);
-		gfc_vector3d_add(temp,temp,self->position);
-		proj = projectileEntityNew(temp, self->team, TTL_PROJ_MELEE, ROLE_DEFAULT_PROJ);
-		
-	}
-	else if (gfc_input_key_pressed("g"))
-	{
-		proj = bombEntityNew(self->position,self->team,TTL_BOMB_DEFAULT,ROLE_DEFAULT_BOMB);
-	}
-	else if (gfc_input_key_pressed("b"))
-	{
-		proj = bombEntityNew(self->position, self->team, TTL_BOMB_LAVA, ROLE_LAVA_BOMB);
-	}
-	else if (gfc_input_key_pressed("e"))
-	{
-		//Freezing shot, no dmg!
-		proj = projectileEntityNew(self->position, self->team, TTL_PROJ_DEFAULT, ROLE_FREEZE_PROJ);
-
-		if (proj)
-		{
-			projectileGiveMove(proj, getForward(self));
-		}
-	}
-	else
-	{
-
-	}
+	
 
 	GFC_Vector3D offset = { 0,0,0 };
 
@@ -535,7 +538,11 @@ void playerTouch(Entity* self, Entity* toucher)
 		{
 			//slog("Player touched by enemy!");
 			
-			self->hp-= toucher->damage;
+			if (toucher->team != TEAM_TRAP)
+			{
+				self->hp -= toucher->damage;
+			}
+			
 
 			if (toucher->isProj)
 			{
@@ -672,5 +679,32 @@ GFC_Vector3D getForward(Entity* self)
 	offset.z = -1 * sinf(pitch);
 
 	return offset;
+}
+
+void canAttack(Entity* player, Uint8 thing)
+{
+	PlayerData* data;
+
+	if (!player)
+	{
+		slog("Failed to find player!");
+		return;
+	}
+
+	data = (PlayerData*)player->data;
+
+	if (!data)
+	{
+		return;
+	}
+
+	if (data->canAttack)
+	{
+		data->canAttack = 0;
+	}
+	else
+	{
+		data->canAttack = 1;
+	}
 }
 
