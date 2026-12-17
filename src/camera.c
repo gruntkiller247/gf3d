@@ -41,6 +41,7 @@ Entity* cameraEntityNew()
 	self->data = data;
 
 	setCamera(self);
+	strcpy(self->name, "Player's Camera!");
 
 	return self;
 }

@@ -190,6 +190,8 @@ Entity* enemyEntityNew(GFC_Vector3D pos, Uint8 role)
 
 	self->bounds = self->model->mesh->bounds;
 
+	gfc_line_sprintf(self->name, "Enemy %u", self->id);
+
 	return self;
 }
 

@@ -6,16 +6,7 @@
 typedef enum
 {
 	TT_ERROR = -1,
-	TT_EMPTY = 0,
-	TT_FLOOR,
-	TT_DOOR,
-	TT_SABER,
-	TT_WALL,
-	TT_FREEZE,
-	TT_ENEMY_SPAWNER,
-	TT_GRAVITY,
-	TT_QUAKE,
-	TT_FLING,
+
 
 
 

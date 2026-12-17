@@ -669,7 +669,100 @@ GFC_Vector3D deltaVelocity(Entity* self)
 }
 
 
+void getEntityData(GFC_List* list)
+{
+	if (!list)
+	{
+		slog("No list to store entity data!");
+		return;
+	}
 
+	int c;
+	for (c = 0; c < entityManager.maxEnts; c++)
+	{
+		if (!entityManager.entityList[c]._inUse)
+			continue;
+
+		gfc_list_append(list, &entityManager.entityList[c]);
+
+	}
+}
+
+const char* getRoleFromInt(Uint32 role)
+{
+	//slog("\n\n\n\nRole: %d \n\n\n\n", role);
+	switch(role)
+	{
+		case ROLE_PLAYER:
+
+			return "ROLE_PLAYER";
+
+		case ROLE_WALL:
+
+			return "ROLE_WALL";
+
+		case ROLE_FLOOR:
+
+			return "ROLE_FLOOR";
+
+		case ROLE_FLOOR_TRAP:
+
+			return "ROLE_FLOOR_TRAP";
+
+		case ROLE_TRASH:
+
+			return "ROLE_TRASH";
+
+		case ROLE_STATION:
+
+			return "ROLE_STATION";
+
+		case ROLE_MOTHER:
+
+			return "ROLE_MOTHER";
+
+		case ROLE_FLY_SNIP:
+
+			return "ROLE_FLY_SNIP";
+
+		case TT_EMPTY:
+
+			return "TT_EMPTY";
+
+
+		case TT_FLOOR:
+			return "TT_FLOOR";
+	
+		case TT_DOOR:
+			return "TT_DOOR";
+				
+		case TT_SABER:
+			return "TT_SABER";
+				
+		case TT_WALL:
+			return "TT_WALL";
+
+		case TT_FREEZE:
+			return "TT_FREEZE";
+
+		case TT_ENEMY_SPAWNER:
+			return "TT_ENEMY_SPAWNER";
+
+		case TT_GRAVITY:
+			return "TT_GRAVITY";
+				
+		case TT_QUAKE:
+			return "TT_QUAKE";
+
+		case TT_FLING:
+			return "TT_FLING";
+
+		default:
+			slog("getRoleFromInt does not know what this is !");
+			return "ROLE_NONE";
+	}
+		
+}
 
 
 

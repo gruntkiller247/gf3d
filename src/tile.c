@@ -29,6 +29,7 @@ Entity* tileEntityNew(Uint8 role, GFC_Vector3D pos)
 	Entity* tile;
 	TileData* data;
 	int rdNum;
+	const char* name;
 
 	tile = entityNew();
 
@@ -170,6 +171,7 @@ Entity* tileEntityNew(Uint8 role, GFC_Vector3D pos)
 		tile->bounds = tile->model->mesh->bounds;
 	}
 	
+	gfc_line_sprintf(tile->name, "Tile %u", tile->id);
 
 	return tile;
 }

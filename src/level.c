@@ -1,12 +1,14 @@
-#include "simple_logger.h"
-#include "level.h"
+#include <simple_json.h>
+#include <simple_logger.h>
+
 #include "gfc_primitives.h"
 #include "gf3d_mesh.h"
 #include "gf3d_obj_load.h"
+#include "gfc_matrix.h"
+
+#include "level.h"
 #include "wall.h"
 #include "tile.h"
-#include "gfc_matrix.h"
-#include "UI.h"
 #include "enemy.h"
 
 typedef struct
@@ -1710,4 +1712,168 @@ void customDungeonQuake()
 	{
 		canQuake = 1;
 	}
+}
+
+void saveLevelToJson(Level* level)
+{
+	SJson* json = NULL;
+	SJson* ljson = NULL;
+	SJson* entitiesArray = NULL;
+	SJson* uiArray = NULL;
+	SJson* temp = NULL;
+
+	GFC_List* entityData = {0};
+
+	Uint32 count,c = 0;
+	int posX, posY, posZ = 0;  //The entities can be in negative world space!
+	
+	const char* role = NULL;
+	const char* team = NULL;
+
+	Entity* dude = NULL;
+
+	if (!level)
+	{
+		slog("No level to save!");
+		return;
+	}
+
+	json = sj_object_new();
+
+	if (!json)
+	{
+		slog("Failed to create JSON to save level!");
+		return;
+	}
+
+	ljson = sj_object_new();
+
+	if(!ljson)
+	{
+		slog("Failed to make level part of JSON!");
+		sj_free(json);
+		return;
+	}
+
+	entitiesArray = sj_array_new();
+
+	if (!entitiesArray)
+	{
+		slog("Failed to make entity JSON array!");
+
+		goto fail;
+	}
+
+	sj_object_insert(ljson, "name", sj_new_str("New Custom Level!"));
+	
+
+	
+	entityData = gfc_list_new();
+
+	if (!entityData)
+	{
+		slog("Failed to get Entity Data!");
+		goto fail;
+	}
+
+	getEntityData(entityData);
+
+	count = gfc_list_get_count(entityData);
+
+	for (c = 0; c < count; c++)
+	{
+		dude = gfc_list_get_nth(entityData, c);
+
+		if (!dude)
+		{
+			slog("Failed to get entity from Entity Array!");
+
+		}
+
+		temp = sj_object_new();
+
+		if (!temp)
+		{
+			slog("Failed to make json inside entity data loop!");
+			goto fail;
+		}
+
+		posX = dude->position.x;
+		posY = dude->position.y;
+		posZ = dude->position.z;
+
+
+		sj_object_insert(temp, "positionX", sj_new_int(posX));
+		sj_object_insert(temp, "positionY", sj_new_int(posY));
+		sj_object_insert(temp, "positionZ", sj_new_int(posZ));
+
+		if (!dude->name)
+		{
+			sj_object_insert(temp, "name", sj_new_str("No Name"));
+		}
+		else
+		{
+			sj_object_insert(temp, "name", sj_new_str(dude->name));
+		}
+
+
+		switch (dude->role)
+		{
+			case ROLE_FLOOR:
+
+			case ROLE_FLOOR_TRAP:
+
+				//Do work to figure out which floor role you are. For now where I do not have walls or doors with special features over the default floor,
+				//It does not really matter, they just lose their color
+				
+				role = "ROLE_FLOOR";
+
+			default:
+				role = getRoleFromInt(dude->role);
+		}
+
+		sj_object_insert(temp, "role", sj_new_str(role));
+		
+		sj_array_append(entitiesArray, temp);
+	}
+
+	sj_object_insert(ljson, "entities", entitiesArray);
+	sj_object_insert(json, "level", ljson);
+	slog("Trying to save JSON!");
+
+	sj_save(json, "levels/New_Custom_Level.level");
+
+
+
+	if (json)
+	{
+		sj_free(json);
+	}
+		
+	if (entitiesArray)
+	{
+		gfc_list_delete(entityData);
+	}
+
+	slog("Successfully saved the JSON Level!");
+	return;
+
+fail:
+	slog("Failed to save the level!");
+
+
+	if (json)
+		sj_free(json);
+
+	if (entityData)
+	{
+		gfc_list_delete(entityData);
+	}
+
+	if (temp)
+	{
+		sj_free(temp);
+	}
+
+	return;
 }

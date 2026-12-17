@@ -81,6 +81,17 @@ typedef enum role_s
 	ROLE_FLY_SNIP,
 	ROLE_MAX_ENEMY,
 
+	TT_EMPTY,
+	TT_FLOOR,
+	TT_DOOR,
+	TT_SABER,
+	TT_WALL,
+	TT_FREEZE,
+	TT_ENEMY_SPAWNER,
+	TT_GRAVITY,
+	TT_QUAKE,
+	TT_FLING,
+
 
 }Role;
 
@@ -243,5 +254,12 @@ void resetPlayer();
 void killPlayer();
 
 void entityThinkUpdatePlayer();
+
+/*
+	Recieves a list. Appends to the list all the entities in the entity manager
+*/
+void getEntityData(GFC_List* list);
+
+const char* getRoleFromInt(Uint32 role);
 
 #endif

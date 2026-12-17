@@ -136,4 +136,6 @@ void customDungeonFling();
 
 void customDungeonQuake();
 
+void saveLevelToJson(Level* level);
+
 #endif

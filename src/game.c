@@ -311,6 +311,12 @@ int main(int argc,char *argv[])
                 level = viewDungeon();
                 slog("Remakin the level!");
             }
+
+            if (gfc_input_key_pressed("l"))
+            {
+                slog("Trying to save the level!");
+                saveLevelToJson(level);
+            }
         }
         
 
