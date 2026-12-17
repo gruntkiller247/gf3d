@@ -309,7 +309,7 @@ int main(int argc,char *argv[])
             {
                 killLevel(level);
                 level = viewDungeon();
-                slog("Remakin the level!");
+                slog("Remaking the level!");
             }
 
             if (gfc_input_key_pressed("l"))
