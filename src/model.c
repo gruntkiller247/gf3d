@@ -464,14 +464,15 @@ GlassUBO model_get_glass_ubo(GFC_Matrix4 modelMat, GFC_Color colormod)
 
 	ubo.color = gfc_color_to_vector4f(colormod);
 
+
 	return ubo;
 }
 
 Uint32 static count = 0;
 
-void gf3d_model_glass_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colormod)
+void gf3d_model_glass_queue_render(Model* self, GFC_Matrix4 mat, GFC_Color colormod, float ior, float thickness, float refaction)
 {
-	if (!model)
+	if (!self)
 	{
 		//slog("No glass model in renderer!");
 		return;
@@ -480,7 +481,7 @@ void gf3d_model_glass_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colo
 	if (!modelManager.glassPipe)
 	{
 		slog("NO GLASS PIPE!");
-		gf3d_model_queue_render(model,mat,colormod);
+		gf3d_model_queue_render(self,mat,colormod);
 		return;
 	}
 
@@ -495,7 +496,15 @@ void gf3d_model_glass_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colo
 
 	//slog("ASDASDADASASDDA");
 	GlassUBO ubo = model_get_glass_ubo(mat,colormod);
-	gf3d_mesh_queue_render(model->mesh, modelManager.glassPipe, &ubo, model->texture);
+	
+	
+	ubo.ior = ior;
+	ubo.thickness = thickness;
+	ubo.refractionStr = refaction;
+
+
+
+	gf3d_mesh_queue_render(self->mesh, modelManager.glassPipe, &ubo, self->texture);
 }
 
 /* Not used

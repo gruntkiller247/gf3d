@@ -15,6 +15,10 @@ typedef struct
 
 
 
-Entity* glassEntityNew(float refractiveIndex, GFC_Vector3D pos);
+Entity* glassEntityNew(float refractiveIndex, float ior, float thickness, GFC_Vector3D pos);
+
+float getIor(Entity* self);
+float getThickness(Entity* self);
+float getRefaction(Entity* self);
 
 #endif

@@ -15,13 +15,15 @@
 
 typedef struct
 {
-	Uint8 tem;
+	float ior;
+	float thickness;
+	float refractiveIndex;
 }GlassData;
 
 void glassFree(Entity* self);
 void glassDraw(Entity* self);
 
-Entity* glassEntityNew(float refractiveIndex, GFC_Vector3D pos)
+Entity* glassEntityNew(float refractiveIndex, float ior, float thickness, GFC_Vector3D pos)
 {
 	Entity* self;
 	GlassData* data;
@@ -55,15 +57,44 @@ Entity* glassEntityNew(float refractiveIndex, GFC_Vector3D pos)
 		return NULL;
 	}
 
+	if (!ior)
+	{
+		data->ior = 1.5f;
+	}
+	else
+	{
+		data->ior = ior;
+	}
+
+	if (!thickness)
+	{
+		data->thickness = 1.0f;
+	}
+	else
+	{
+		data->thickness = thickness;
+	}
+
+	if (!refractiveIndex)
+	{
+		data->refractiveIndex = 1.0f;
+	}
+	else
+	{
+		data->refractiveIndex = refractiveIndex;
+	}
+
 	self->role = ROLE_GLASS;
 	self->free = glassFree;
 	self->draw = glassDraw;
 	self->color = GFC_COLOR_LIGHTBLUE;
 	self->model = model;
 	self->position = pos;
-	self->scale = gfc_vector3d(10, 10, 10);
 	self->ignoreGravity = 1;
 	self->color.a = 0.5f;
+	
+	//self->scale = gfc_vector3d(10, 10, 10);
+	self->bounds = self->model->mesh->bounds;
 
 	//slog("Created glass at: %f, %f, %f", self->position.x,self->position.y, self->position.z );
 	return self;
@@ -71,8 +102,18 @@ Entity* glassEntityNew(float refractiveIndex, GFC_Vector3D pos)
 
 void glassDraw(Entity* self)
 {
+	GlassData* data;
+
 	if (!self)
 	{
+		return;
+	}
+
+	data = (GlassData*)self->data;
+
+	if (!data)
+	{
+		slog("Failed to find glass draw!");
 		return;
 	}
 
@@ -80,7 +121,7 @@ void glassDraw(Entity* self)
 
 	gfc_matrix4_from_vectors(self->mat, self->position, self->rotation, self->scale);
 
-	gf3d_model_glass_queue_render(self->model, self->mat, self->color);
+	gf3d_model_glass_queue_render(self->model, self->mat, self->color,data->ior,data->thickness,data->refractiveIndex);
 }
 
 void glassFree(Entity* self)
@@ -95,4 +136,67 @@ void glassFree(Entity* self)
 		free(self->data);
 		self->data = NULL;
 	}
+}
+
+float getIor(Entity* self)
+{
+	GlassData* data;
+
+	if (!self)
+	{
+		return;
+	}
+
+	data = (GlassData*)self->data;
+
+	if (!data)
+	{
+		slog("Failed to find glass data for UBO!");
+		return;
+	}
+
+	return data->ior;
+
+}
+
+float getThickness(Entity* self)
+{
+	GlassData* data;
+
+	if (!self)
+	{
+		return;
+	}
+
+	data = (GlassData*)self->data;
+
+	if (!data)
+	{
+		slog("Failed to find glass data for UBO!");
+		return;
+	}
+
+	return data->thickness;
+
+}
+
+float getRefaction(Entity* self)
+{
+	GlassData* data;
+
+	if (!self)
+	{
+		return;
+	}
+
+	data = (GlassData*)self->data;
+
+	if (!data)
+	{
+		slog("Failed to find glass data for UBO!");
+		return;
+	}
+
+	return data->refractiveIndex;
+
 }

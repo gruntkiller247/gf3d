@@ -1301,7 +1301,7 @@ Level* mainMenu()
 		return NULL;
 	}
 
-	player->position = gfc_vector3d(40,40,10);
+	player->position = gfc_vector3d(20,20,10);
 
 	tempTile = tempTile = tileEntityNew(TT_FLOOR, gfc_vector3d(0, 0, 0));;
 	tempTile->_inUse = 0;
@@ -1315,8 +1315,9 @@ Level* mainMenu()
 	level->sunPos = gfc_vector3d(0, 0, 40);
 	level->ambientColor = gfc_vector4d(1, 1, 1, 0.75);
 
-	temp = glassEntityNew(0.4f,gfc_vector3d(40,40,10));
-	
+	temp = glassEntityNew(0.4f,1.0f,1.0f,gfc_vector3d(40,40,10));
+	temp = glassEntityNew(0.4f, 0.2f, 1.0f, gfc_vector3d(40, 60, 10));
+
 	//temp = enemyEntityNew(gfc_vector3d(40, 40, 10), ROLE_FLY_SNIP);
 	
 	temp = enemyEntityNew(gfc_vector3d(60, 40, 15), ROLE_TEST_ENEMY);

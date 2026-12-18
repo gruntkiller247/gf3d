@@ -32,6 +32,9 @@ typedef struct
 	GFC_Matrix4     proj;
 	GFC_Vector4D    color;
 
+	float ior;
+	float thickness;
+	float refractionStr;
 }GlassUBO;
 
 
@@ -53,6 +56,6 @@ void gf3d_model_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colormod);
 
 Model* get_by_filename(const char* filename);
 
-void gf3d_model_glass_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colormod);
+void gf3d_model_glass_queue_render(Model* self, GFC_Matrix4 mat, GFC_Color colormod, float ior, float thickness, float refaction);
 
 #endif
