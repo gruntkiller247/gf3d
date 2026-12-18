@@ -52,6 +52,7 @@ Entity* enemyEntityNew(GFC_Vector3D pos, Uint8 role)
 {
 	Entity* self;
 	EnemyData* data;
+	Uint8 temp;
 
 	self = entityNew();
 
@@ -173,13 +174,31 @@ Entity* enemyEntityNew(GFC_Vector3D pos, Uint8 role)
 
 			
 			
-			Uint8 temp = 5;
+			temp = 5;
 			self->scale.x = temp;
 			self->scale.y = temp;
 			self->scale.z = temp;
 
 			break;
-		
+
+		case ROLE_TEST_ENEMY:
+			self->model = model_load("models/bird/bird.json");
+			self->model2 = model_load("models/bird/birddown.json");
+			data->birdUp = 30;
+			data->birdCount = 0;
+
+			self->maxHp = 1;
+			self->hp = self->maxHp;
+			self->damage = 0;
+
+			temp = 5;
+			self->scale.x = temp;
+			self->scale.y = temp;
+			self->scale.z = temp;
+
+			slog("CREATING A TEST ENEMY!");
+
+			break;
 		default:
 
 			slog("Default Enemy role!");
@@ -188,7 +207,11 @@ Entity* enemyEntityNew(GFC_Vector3D pos, Uint8 role)
 			break;
 	}
 
+
 	self->bounds = self->model->mesh->bounds;
+	
+
+	
 
 	gfc_line_sprintf(self->name, "Enemy %u", self->id);
 
@@ -397,6 +420,17 @@ void enemyThink(Entity* self)
 			//slog("\nWhere I think the player is!\nX: %f\nY: %f", data->lookAt.x, data->lookAt.y);
 			break;
 
+
+		case ROLE_TEST_ENEMY:
+			data->birdCount++;
+
+			if (data->birdCount >= data->birdUp * 2)
+			{
+				data->birdCount = 0;
+			}
+
+			break;
+
 		case ROLE_DEAD:
 			self->_inUse = 0;
 			break;
@@ -563,6 +597,11 @@ void enemyUpdate(Entity* self)
 
 		case ROLE_QUAKE_ENEMY:
 
+			break;
+
+		case ROLE_TEST_ENEMY:
+			//slog("I AM A TEST ENEMY!");
+			//Test enemy should not move or do anything in update!
 			break;
 
 		default:

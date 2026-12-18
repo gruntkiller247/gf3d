@@ -36,7 +36,7 @@ Entity* glassEntityNew(float refractiveIndex, GFC_Vector3D pos)
 		return NULL;
 	}
 
-	model = model_load("models/dino/dino.model");
+	model = model_load("models/glass/glass.json");
 
 	if (!model)
 	{
@@ -61,8 +61,11 @@ Entity* glassEntityNew(float refractiveIndex, GFC_Vector3D pos)
 	self->color = GFC_COLOR_LIGHTBLUE;
 	self->model = model;
 	self->position = pos;
+	self->scale = gfc_vector3d(10, 10, 10);
+	self->ignoreGravity = 1;
+	self->color.a = 0.5f;
 
-	slog("Created glass at: %f, %f, %f", self->position.x,self->position.y, self->position.z );
+	//slog("Created glass at: %f, %f, %f", self->position.x,self->position.y, self->position.z );
 	return self;
 }
 
@@ -72,6 +75,8 @@ void glassDraw(Entity* self)
 	{
 		return;
 	}
+
+	//slog("Position: x: %f y: %f z: %f", self->position.x, self->position.y, self->position.z);
 
 	gfc_matrix4_from_vectors(self->mat, self->position, self->rotation, self->scale);
 

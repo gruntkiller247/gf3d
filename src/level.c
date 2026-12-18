@@ -1315,7 +1315,11 @@ Level* mainMenu()
 	level->sunPos = gfc_vector3d(0, 0, 40);
 	level->ambientColor = gfc_vector4d(1, 1, 1, 0.75);
 
-	temp = glassEntityNew(0.4f,gfc_vector3d(10,10,5));
+	temp = glassEntityNew(0.4f,gfc_vector3d(40,40,10));
+	
+	//temp = enemyEntityNew(gfc_vector3d(40, 40, 10), ROLE_FLY_SNIP);
+	
+	temp = enemyEntityNew(gfc_vector3d(60, 40, 15), ROLE_TEST_ENEMY);
 
 	//Load the button + Menu UI stuff
 	//temp = enemyEntityNew(gfc_vector3d(20, 20, 10), ROLE_FLY_SNIP);
@@ -1371,7 +1375,7 @@ Level* viewDungeon()
 	//temp = enemyEntityNew(gfc_vector3d(20, 20, 10), ROLE_FLY_SNIP);
 
 	level->sunPos = gfc_vector3d(0, 0, 40);
-	level->ambientColor = gfc_vector4d(1, 1, 1, 0.75);
+	level->ambientColor = gfc_vector4d(40, 40, 10, 0.75);
 
 	while (!end)
 	{

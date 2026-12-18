@@ -1,0 +1,6 @@
+{
+  "model": {
+    "obj": "models/glass/glass.obj",
+    "texture": "models/glass/glass.png"
+  }
+}
