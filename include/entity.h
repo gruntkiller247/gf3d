@@ -81,6 +81,8 @@ typedef enum role_s
 	ROLE_FLY_SNIP,
 	ROLE_MAX_ENEMY,
 
+	ROLE_GLASS,
+
 	TT_EMPTY,
 	TT_FLOOR,
 	TT_DOOR,

@@ -427,6 +427,8 @@ VkVertexInputBindingDescription* gf3d_mesh_get_bind_description()
     return &meshManager.bindingDescription;
 }
 
+
+
 void gf3d_mesh_queue_render(Mesh* mesh, Pipeline* pipe, void* uboData, Texture* texture)
 {
     int c, i;

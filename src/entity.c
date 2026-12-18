@@ -421,6 +421,7 @@ void entityDraw(Entity* self)
 
 	if (self->draw)
 	{
+		//slog("I am drawing myself!");
 		self->draw(self);
 		
 	}

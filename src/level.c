@@ -10,6 +10,7 @@
 #include "wall.h"
 #include "tile.h"
 #include "enemy.h"
+#include "glass.h"
 
 typedef struct
 {
@@ -1313,6 +1314,8 @@ Level* mainMenu()
 
 	level->sunPos = gfc_vector3d(0, 0, 40);
 	level->ambientColor = gfc_vector4d(1, 1, 1, 0.75);
+
+	temp = glassEntityNew(0.4f,gfc_vector3d(10,10,5));
 
 	//Load the button + Menu UI stuff
 	//temp = enemyEntityNew(gfc_vector3d(20, 20, 10), ROLE_FLY_SNIP);

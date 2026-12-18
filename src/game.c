@@ -29,6 +29,7 @@
 #include "camera.h"
 #include "level.h"
 #include "enemy.h"
+#include "glass.h"
 
 extern int __DEBUG;
 

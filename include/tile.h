@@ -6,10 +6,6 @@
 typedef enum
 {
 	TT_ERROR = -1,
-
-
-
-
 }TileTypes;
 
 

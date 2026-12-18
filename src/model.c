@@ -18,6 +18,7 @@ typedef struct
 	VkDevice device;
 	Texture* defaultTexture;
 
+	Pipeline* glassPipe;
 }ModelManager;
 
 //functions to make
@@ -63,6 +64,7 @@ void model_init_system(Uint32 modelCount)
 	modelManager.modelCount = modelCount;
 
 
+
 	modelManager.pipe = gf3d_pipeline_create_from_config(
 		gf3d_vgraphics_get_default_logical_device(),
 		"config/model_pipeline.cfg",
@@ -74,6 +76,26 @@ void model_init_system(Uint32 modelCount)
 		sizeof(ModelUBO),
 		VK_INDEX_TYPE_UINT16
 	);
+
+	modelManager.glassPipe = gf3d_pipeline_create_from_config(
+		gf3d_vgraphics_get_default_logical_device(),
+		"config/glassPipeline.cfg",
+		gf3d_vgraphics_get_view_extent(),
+		modelCount,
+		gf3d_mesh_get_bind_description(),
+		gf3d_mesh_get_attribute_descriptions(NULL),
+		count,
+		sizeof(GlassUBO),
+		VK_INDEX_TYPE_UINT16
+	);
+
+	
+
+	if (!modelManager.glassPipe)
+	{
+		slog("\n\n\n\nFailed to make the glass pipe!\n\n\n\n");
+	}
+	
 
 	modelManager.defaultTexture = gf3d_texture_load("images/default.png");
 
@@ -422,6 +444,60 @@ void gf3d_model_queue_render(Model* model,GFC_Matrix4 mat,GFC_Color colormod)
 	//gf3d_pipeline_queue_render(model_manager.pipe,mesh);
 }
 
+GlassUBO model_get_glass_ubo(GFC_Matrix4 modelMat, GFC_Color colormod)
+{
+	GlassUBO ubo = { 0 };
+	GFC_Matrix4 view;
+	GFC_Matrix4 projection;
+
+	//gfc_matrix4_copy(ubo.model,modelMat);
+	memcpy(ubo.model, modelMat, sizeof(GFC_Matrix4));
+
+	gf3d_vgraphics_get_view(&view);
+
+	memcpy(ubo.view, view, sizeof(GFC_Matrix4));
+
+	gf3d_vgraphics_get_projection_matrix(&projection);
+
+	memcpy(ubo.proj, projection, sizeof(GFC_Matrix4));
+
+
+	ubo.color = gfc_color_to_vector4f(colormod);
+
+	return ubo;
+}
+
+Uint32 static count = 0;
+
+void gf3d_model_glass_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colormod)
+{
+	if (!model)
+	{
+		//slog("No glass model in renderer!");
+		return;
+	}
+
+	if (!modelManager.glassPipe)
+	{
+		slog("NO GLASS PIPE!");
+		gf3d_model_queue_render(model,mat,colormod);
+		return;
+	}
+
+	/*
+	count++;
+	count = 4000;
+	if (count < 4000)
+	{
+		return;
+	}
+	*/
+
+	//slog("ASDASDADASASDDA");
+	GlassUBO ubo = model_get_glass_ubo(mat,colormod);
+	gf3d_mesh_queue_render(model->mesh, modelManager.glassPipe, &ubo, model->texture);
+}
+
 /* Not used
 void gf3d_mesh_reset_pipes()
 {
@@ -451,6 +527,12 @@ Pipeline* model_get_pipeline()
 {
 	//slog("Someone is asking for the model pipe!");
 	return modelManager.pipe;
+}
+
+Pipeline* model_get_glass_pipeline()
+{
+	slog("Someone is asking for glass pipeline!");
+	return modelManager.glassPipe;
 }
 
 

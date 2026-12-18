@@ -25,6 +25,16 @@ typedef struct
 	GFC_Vector3D sun;
 }ModelUBO;
 
+typedef struct
+{
+	GFC_Matrix4     model;
+	GFC_Matrix4     view;
+	GFC_Matrix4     proj;
+	GFC_Vector4D    color;
+
+}GlassUBO;
+
+
 Model* model_load(const char* filename);
 
 //IDK Some void function
@@ -42,5 +52,7 @@ void gf3d_model_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colormod);
 //ModelUBO gf3d_model_get_ubo(GFC_Matrix4 modelMat, GFC_Color colorMod);
 
 Model* get_by_filename(const char* filename);
+
+void gf3d_model_glass_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colormod);
 
 #endif
