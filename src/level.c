@@ -516,6 +516,8 @@ Level* genTest()
 
 	gfc_list_append(rooms, room);
 
+
+
 	//makeRoom(level, roomSize, xBounds, yBounds, 1, D_NORTH);
 	//makeRoom(level, roomSize, xBounds, yBounds, 1, D_NORTHEAST);
 
@@ -709,7 +711,7 @@ Level* genTest()
 
 
 	level->sunPos = gfc_vector3d(0, 0, 40);
-	level->ambientColor = gfc_vector4d(1, 1, 1, 0.55);
+	level->ambientColor = gfc_vector4d(1, 1, 1, 0.3);
 	//level->floorPlan = rooms;
 	return level;
 }
@@ -1313,7 +1315,7 @@ Level* mainMenu()
 	
 
 	level->sunPos = gfc_vector3d(0, 0, 40);
-	level->ambientColor = gfc_vector4d(1, 1, 1, 0.75);
+	level->ambientColor = gfc_vector4d(1, 1, 1, 0.10);
 
 	temp = glassEntityNew(0.4f,1.0f,1.0f,gfc_vector3d(40,40,10));
 	temp = glassEntityNew(0.4f, 0.2f, 1.0f, gfc_vector3d(40, 60, 10));
@@ -1376,7 +1378,7 @@ Level* viewDungeon()
 	//temp = enemyEntityNew(gfc_vector3d(20, 20, 10), ROLE_FLY_SNIP);
 
 	level->sunPos = gfc_vector3d(0, 0, 40);
-	level->ambientColor = gfc_vector4d(40, 40, 10, 0.75);
+	level->ambientColor = gfc_vector4d(1, 1, 1, 0.7);
 
 	while (!end)
 	{

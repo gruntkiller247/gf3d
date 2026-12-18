@@ -35,6 +35,8 @@ typedef struct
 	float ior;
 	float thickness;
 	float refractionStr;
+
+	GFC_Vector4D ambientColor;
 }GlassUBO;
 
 

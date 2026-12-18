@@ -389,8 +389,21 @@ ModelUBO model_get_ubo(GFC_Matrix4 modelMat,GFC_Color colormod)
 	ModelUBO ubo = { 0 };
 	GFC_Matrix4 view;
 	GFC_Matrix4 projection;
+	Level* level;
 
+	level = getLevel();
 
+	if (!level)
+	{
+		slog("Failed to get the level!");
+		ubo.ambientColor = gfc_vector4d(1.0f, 1.0f, 1.0f, 0.75f);
+		ubo.sun = gfc_vector3d(0, 0, 0);
+	}
+	else
+	{
+		ubo.ambientColor = level->ambientColor;
+		ubo.sun = level->sunPos;
+	}
 	
 
 
@@ -405,10 +418,10 @@ ModelUBO model_get_ubo(GFC_Matrix4 modelMat,GFC_Color colormod)
 
 	memcpy(ubo.proj, projection, sizeof(GFC_Matrix4));
 
+
 	
 	ubo.color = gfc_color_to_vector4f(colormod);
-	ubo.ambientColor = gfc_vector4d(1.0f, 1.0f, 1.0f, 0.75f);
-	ubo.sun = gfc_vector3d(0, 0, 0);
+
 
 	/*
 	gfc_matrix4_slog(ubo.model); 
@@ -449,6 +462,20 @@ GlassUBO model_get_glass_ubo(GFC_Matrix4 modelMat, GFC_Color colormod)
 	GlassUBO ubo = { 0 };
 	GFC_Matrix4 view;
 	GFC_Matrix4 projection;
+	Level* level;
+
+	level = getLevel();
+
+	if (!level)
+	{
+		slog("Failed to get the level!");
+		ubo.ambientColor = gfc_vector4d(1.0f, 1.0f, 1.0f, 0.75f);
+		//ubo.sun = gfc_vector3d(0, 0, 0);
+	}
+	else
+	{
+		ubo.ambientColor = level->ambientColor;
+	}
 
 	//gfc_matrix4_copy(ubo.model,modelMat);
 	memcpy(ubo.model, modelMat, sizeof(GFC_Matrix4));
@@ -463,6 +490,8 @@ GlassUBO model_get_glass_ubo(GFC_Matrix4 modelMat, GFC_Color colormod)
 
 
 	ubo.color = gfc_color_to_vector4f(colormod);
+
+
 
 
 	return ubo;

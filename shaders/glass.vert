@@ -20,6 +20,8 @@ layout(set = 0, binding = 0) uniform GlassUBO
     float ior;
 	float thickness;
 	float refractionStr;
+
+    vec4 ambientColor;
 } glass;
 
 
